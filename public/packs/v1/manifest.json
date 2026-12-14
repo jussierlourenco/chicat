@@ -1,0 +1,47 @@
+{
+  "version": "v1",
+  "schemaVersion": 1,
+  "engineVersion": "1.0.0",
+  "assets": [
+    {
+      "id": "bg-room-sample",
+      "path": "/packs/v1/backgrounds/room-poc.png",
+      "sha256": "8d4df5e375bf490a3a6f1f67485674b53717478fbf8c0a82f0b7eb618c61f2ea",
+      "bytes": 8873,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w02-v1"
+    },
+    {
+      "id": "sprite-kitten-sample",
+      "path": "/packs/v1/sprites/kitten-sheet.png",
+      "sha256": "52bd43bc59ed213a633d3eca184bc75815638da30c099b72a638787901235861",
+      "bytes": 2295,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w02-v1"
+    },
+    {
+      "id": "audio-voice-sample",
+      "path": "/packs/v1/audio/voice-water.mp3",
+      "sha256": "2bc54be06dcd9eb100f96338f02393b6bbd061406eeea5af77828c5dcf4cc0f2",
+      "bytes": 5685,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w02-v1"
+    },
+    {
+      "id": "audio-sfx-happy",
+      "path": "/packs/v1/audio/sfx-happy.mp3",
+      "sha256": "185d6384bf1510feb583d054e1309441cd38d86e4130f93eb685675f0f69a860",
+      "bytes": 4013,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w02-v1"
+    },
+    {
+      "id": "audio-sfx-hint",
+      "path": "/packs/v1/audio/sfx-hint.mp3",
+      "sha256": "2b3e8b16162ecdc2152a4d46c59ee0918b9fd50e88ae3948c73fd14030d58536",
+      "bytes": 2968,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w02-v1"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+import { AppIdbRepository } from '@/adapters/idb';
+import { DomesticPinGate, derivePinHash } from '@/adapters/pinCrypto';
+import {
+  activateStagedPackAtBoundary,
+  downloadAndVerifyPack,
+  verifyPackIntegrity,
+} from '@/adapters/packCache';
+import { exportBackupEnvelope, importBackupValidated, parseAndValidateBackup } from '@/adapters/backup';
+import type {
+  BackupPreview,
+  CommitAttemptOutcome,
+  LearnerLevel,
+  PackVerificationResult,
+  ProfileRecord,
+  RunRecord,
+  SessionRecord,
+  SettingsRecord,
+} from '@/domain/types';
+
+export interface AppBootState {
+  profile: ProfileRecord | null;
+  settings: SettingsRecord | null;
+  pack: PackVerificationResult;
+  activeRun: RunRecord | null;
+  activeSession: SessionRecord | null;
+  persistentStorage: boolean | null;
+}
+
+const pinGateSingleton = new DomesticPinGate();
+
+export class AppApplicationService {
+  readonly repo = new AppIdbRepository();
+  readonly pinGate = pinGateSingleton;
+  private inFlightAttempt = false;
+
+  async bootstrap(): Promise<AppBootState> {
+    let persistentStorage: boolean | null = null;
+    if (typeof navigator !== 'undefined' && navigator.storage) {
+      if (navigator.storage.persist) {
+        await navigator.storage.persist().catch(() => false);
+      }
+      if (navigator.storage.persisted) {
+        persistentStorage = await navigator.storage.persisted().catch(() => null);
+      }
+    }
+
+    const primary = await this.repo.getPrimaryProfile();
+    const pack = await verifyPackIntegrity(this.repo);
+
+    if (!primary) {
+      return {
+        profile: null,
+        settings: null,
+        pack,
+        activeRun: null,
+        activeSession: null,
+        persistentStorage,
+      };
+    }
+
+    const activeRun = await this.repo.getActiveRun(primary.profile.id);
+    const nowIso = new Date().toISOString();
+    const sessionId = activeRun?.sessionId ?? `sess-${new Date().toISOString().slice(0, 10)}`;
+    const activeSession = await this.repo.startOrResumeSession(primary.profile.id, sessionId, nowIso);
+
+    return {
+      profile: primary.profile,
+      settings: primary.settings,
+      pack,
+      activeRun,
+      activeSession,
+      persistentStorage,
+    };
+  }
+
+  async completeOnboarding(params: {
+    nickname?: string;
+    avatarId: string;
+    level: LearnerLevel;
+    pin: string;
+  }): Promise<AppBootState> {
+    const nowIso = new Date().toISOString();
+    const profileId = crypto.randomUUID();
+    const creds = await derivePinHash(params.pin);
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+
+    await this.repo.createProfileWithSettings({
+      profile: {
+        id: profileId,
+        nickname: params.nickname?.trim() || undefined,
+        avatarId: params.avatarId,
+        createdAt: nowIso,
+        level: params.level,
+      },
+      settings: {
+        profileId,
+        voiceVolume: 0.9,
+        musicVolume: 0.4,
+        sfxVolume: 0.8,
+        reducedMotion: false,
+        support: 'auto',
+        sessionMinutes: 20,
+        timezone,
+        pinHash: creds.pinHash,
+        pinSalt: creds.pinSalt,
+        pinParams: creds.pinParams,
+        updatedAt: nowIso,
+      },
+    });
+
+    return this.bootstrap();
+  }
+
+  async downloadPack(
+    version: 'v1' | 'v2',
+    options?: {
+      activateImmediately?: boolean;
+      simulateCorruptHash?: boolean;
+      simulateQuotaExceeded?: boolean;
+      simulateInterrupted?: boolean;
+    }
+  ): Promise<PackVerificationResult> {
+    return downloadAndVerifyPack(this.repo, version, options);
+  }
+
+  async activateStagedUpdate(version: string) {
+    return activateStagedPackAtBoundary(this.repo, version);
+  }
+
+  async startSampleShellRun(missionId = 'M09'): Promise<RunRecord> {
+    const state = await this.bootstrap();
+    if (!state.profile || !state.activeSession) {
+      throw new Error('Crie o perfil antes de iniciar uma missão');
+    }
+    const packVersion = state.pack.activeVersion ?? 'v1';
+    return this.repo.startRun({
+      id: `run-${missionId}-${Date.now()}`,
+      profileId: state.profile.id,
+      missionId,
+      packVersion,
+      sessionId: state.activeSession.id,
+      seed: 20261214,
+      nowIso: new Date().toISOString(),
+    });
+  }
+
+  async commitSampleShellStep(selectedOptionId: string, correct: boolean): Promise<CommitAttemptOutcome> {
+    if (this.inFlightAttempt) {
+      return { status: 'conflict', reason: 'Duplo toque bloqueado durante gravação' };
+    }
+    this.inFlightAttempt = true;
+    try {
+      const primary = await this.repo.getPrimaryProfile();
+      if (!primary) return { status: 'conflict', reason: 'Perfil ausente' };
+      const run = await this.repo.getActiveRun(primary.profile.id);
+      if (!run) return { status: 'conflict', reason: 'Nenhuma run ativa' };
+
+      const nowIso = new Date().toISOString();
+      const localDay = nowIso.slice(0, 10);
+      return await this.repo.commitAttemptAtomic({
+        runId: run.id,
+        itemId: `step-${run.stepIndex + 1}`,
+        wordId: run.stepIndex === 0 ? 'W021' : run.stepIndex === 1 ? 'W022' : 'W023',
+        skill: 'listening',
+        ordinal: run.nextAttemptOrdinal,
+        selectedOptionId,
+        correct,
+        assistance: 'none',
+        firstAttempt: true,
+        activeMs: 1200,
+        localDay,
+        nowIso,
+        totalSteps: 3,
+        rewardId: `sticker-${run.missionId}`,
+      });
+    } finally {
+      this.inFlightAttempt = false;
+    }
+  }
+
+  async pauseRun(runId: string): Promise<RunRecord | null> {
+    return this.repo.setRunStatus(runId, 'paused', new Date().toISOString());
+  }
+
+  async resumeRun(runId: string): Promise<RunRecord | null> {
+    return this.repo.setRunStatus(runId, 'active', new Date().toISOString());
+  }
+
+  async recordActiveElapsed(sessionId: string, deltaMs: number, state: SessionRecord['state']): Promise<SessionRecord | null> {
+    return this.repo.accumulateSessionActiveMs(sessionId, deltaMs, state, new Date().toISOString());
+  }
+
+  async exportBackupJson(): Promise<string> {
+    const env = await exportBackupEnvelope(this.repo);
+    return JSON.stringify(env, null, 2);
+  }
+
+  async previewBackup(rawText: string): Promise<BackupPreview> {
+    const res = await parseAndValidateBackup(rawText);
+    return res.preview;
+  }
+
+  async importBackup(rawText: string, confirm: boolean, newPin?: string) {
+    return importBackupValidated(this.repo, rawText, {
+      confirm,
+      newPinIfNoDeviceProfile: newPin,
+    });
+  }
+
+  async deleteProfile(confirmFirst: boolean, confirmSecond: boolean): Promise<boolean> {
+    if (!confirmFirst || !confirmSecond) return false;
+    await this.repo.deleteProfileAtomic();
+    this.pinGate.lock();
+    return true;
+  }
+}

@@ -1,5 +1,8 @@
 node_modules/
 .next/
+out/
+test-results/
+playwright-report/
 poc/out/
 poc/playwright-report/
 poc/test-results/
