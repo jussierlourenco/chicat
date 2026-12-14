@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Little English Adventure POC",
+  "short_name": "English Cat",
+  "description": "POC isolada W01 — offline, audio por gesto, IndexedDB e Phaser no iPad",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF8EE",
+  "theme_color": "#895447",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

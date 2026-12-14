@@ -1,0 +1,10 @@
+# Registro de decisões arquiteturais — propostas pendentes
+| ADR | Decisão | Motivo / alternativas | Consequência | Reversão |
+|---|---|---|---|---|
+| ADR-001 | PWA estática Next.js/React/TS + Phaser | iPad sem loja; Vite simplifica, DOM/SVG pode servir; nativo Swift se POC falhar | compatibilidade WebKit depende de teste, não acesso nativo garantido | POC descartável, domínio TS independente; novo ADR antes da troca |
+| ADR-002 | local-first IndexedDB, sem conta/servidor no MVP | criança única e offline, minimização; Supabase imediato acrescenta auth/sync | risco de eviction, backup adulto necessário, painel no iPad | adapter de dados e eventos estáveis; cloud futura opt-in após CR |
+| ADR-003 | conteúdo fechado/áudio pré-gravado, algoritmo determinístico | menor custo e risco; TTS runtime/LLM/speech recognition não necessários | produção editorial de áudio, evolução em lotes | pack versionado e adapter; voz/IA por aprovação separada |
+| ADR-004 | arte original provisória; Chi somente após direitos avaliados | respeitar referência e evitar reprodução não autorizada | aprovação de família e pipeline de proveniência | trocar skin/assets via IDs sem alterar mecânica ou progresso |
+| ADR-005 | pack cache versionado e atualização entre missões | evitar regressão/perda; atualização automática forçada rejeitada | download e verificação, manutenção de cache anterior | rollback de build/pack compatível e backup |
+| ADR-006 | hospedagem estática Vercel proposta | familiaridade, HTTPS, deploy simples; alternativa host estático privado | host pode registrar logs, URL e acesso familiar a decidir | mover host mantendo origem se possível; export/import se mudar |
+Aprovados pelo responsável em 2026-12-14 (para POC W01 com mascote provisório original e custo R$ 0 no MVP). Versões candidatas validadas na POC `W01` (`EV-W01-001`): `next@16.5.1`, `react@19.3.1`, `phaser@3.90.0` (`4.3.0` avaliada e preterida pela maturidade da linha 3.x), `typescript@5.9.3`, `tailwindcss@4.3.5`, `pnpm@12.29.0`, `vitest@5.1.2`, `@playwright/test@1.66.0`. Validação em iPad físico segue pendente de `D01`. Não usar tecnologias futuras no MVP.

@@ -1,0 +1,15 @@
+# Direção artística e pipeline de assets
+Referência solicitada: Chi's Sweet Home, mangá de Konami Kanata. Atmosfera de gatinha expressiva, traço 2D suave, cotidiano acolhedor, paleta pastel, pequenos painéis de história. A personagem é de terceiros; antes de uso efetivo, verificar autorização/licença e escopo. Projeto familiar não implica automaticamente direito de reprodução. Padrão de produção até aprovação: gatinha original, com silhueta, marcas, acessórios e proporções próprias; sem logos, scans, nome Chi em publicação, nem assets copiados. A família aprova a alternativa ou direitos documentados. Avatar da jogadora customizável sem foto/biometria, sem identidade real em assets.
+
+## Entregáveis de arte
+- Character sheet: frente, perfil, 3/4, costas, escala, expressões feliz/curiosa/sonolenta/surpresa, 6 poses.
+- Sprites: idle 6–8 frames, walk 8, jump 6, eat/drink 6, sleep 4, happy 6; alpha transparente, pivô consistente nos pés; atlas JSON com frames nomeados; reduced motion: frame estático.
+- Cenários: 5 fundos 1024×768 base, camadas opcionais, hotspots e máscara de colisão em JSON lógico, contraste de elementos; arquivos 1x/2x somente se medição justificar.
+- 50 ícones de vocabulário semanticamente inequívocos, 20 figurinhas e 5 itens decorativos reutilizáveis, ícones PWA, 10 cards narrativos base reutilizáveis.
+- Áudio: 50 palavras, instruções por etapa (20×3–4 conforme roteiro), feedback e ajuda; MP3 mono, volume consistente, transcrições EN/PT, sem gravações da criança. Música/efeitos licenciados, independentes, mute.
+
+## Processo
+Brief → storyboard → prova de estilo 1 cenário/mascote → aprovação humana → produção em lotes → revisão ortográfica/pedagógica → otimização (WebP/PNG alpha, MP3) → manifest hash/bytes → validação de referências → integração. Não produzir grandes lotes antes da POC de memória. Origem por asset: ID, autor, ferramenta, data, fonte/licença/termo, direito de modificação/distribuição, aprovação, hash. Licenças em `assets/licenses/` futuramente, sem segredos. Padrão `scene-s01-bedroom.webp`, `word-w001-bed.webp`, `voice-w001-en-us.mp3`, `kitten-idle-01.png`. Não depender de rede para fonte, som ou imagem.
+
+## Prova de estilo — revisão visual 0.2
+Prancha conceitual proposta, não asset de produção: uma gatinha original provisória (pelagem creme com manchas cor de caramelo assimétricas, olhos expressivos, pequeno lenço verde-sálvia), traço de mangá infantil, sem copiar páginas ou marcas; avatar infantil genérico sem retrato real. Quatro quadros: (1) character sheet com expressões; (2) Home “Little English Adventure”, botão Play, Coleção e Parents; (3) mapa dos cinco cômodos com conexões suaves; (4) missão M09 “Give the kitten some water!” com opções ilustradas water/milk/juice, botão de ouvir e ajuda, sem cronômetro. Layout iPad 4:3, visual acolhedor, contraste, toque confortável. A referência Chi permanece a preferência registrada; uso da personagem exata depende de decisão D03. Esta prancha não autoriza arte definitiva nem código.

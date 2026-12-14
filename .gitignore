@@ -1,0 +1,12 @@
+node_modules/
+.next/
+poc/out/
+poc/playwright-report/
+poc/test-results/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
