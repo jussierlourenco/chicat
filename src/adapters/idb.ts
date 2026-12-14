@@ -73,21 +73,26 @@ function txDone(tx: IDBTransaction): Promise<void> {
 }
 
 export class AppIdbRepository {
-  private readonly factory: IDBFactory;
+  private readonly factory?: IDBFactory;
   private readonly dbName: string;
 
   constructor(factory?: IDBFactory, dbName = DB_NAME) {
-    const resolved = factory ?? globalThis.indexedDB;
-    if (!resolved) {
-      throw new Error('IndexedDB unavailable');
-    }
-    this.factory = resolved;
+    this.factory = factory;
     this.dbName = dbName;
   }
 
+  private getFactory(): IDBFactory {
+    const resolved = this.factory ?? globalThis.indexedDB;
+    if (!resolved) {
+      throw new Error('IndexedDB unavailable');
+    }
+    return resolved;
+  }
+
   open(targetVersion = SCHEMA_VERSION): Promise<IDBDatabase> {
+    const factory = this.getFactory();
     return new Promise((resolve, reject) => {
-      const req = this.factory.open(this.dbName, targetVersion);
+      const req = factory.open(this.dbName, targetVersion);
       req.onupgradeneeded = (event) => {
         const db = req.result;
         const oldVersion = event.oldVersion;
@@ -147,8 +152,9 @@ export class AppIdbRepository {
     try {
       return await this.open(SCHEMA_VERSION);
     } catch {
+      const factory = this.getFactory();
       return new Promise((resolve, reject) => {
-        const req = this.factory.open(this.dbName);
+        const req = factory.open(this.dbName);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error ?? new Error('Failed to open existing IndexedDB'));
       });

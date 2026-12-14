@@ -9,7 +9,7 @@
       "sha256": "8d4df5e375bf490a3a6f1f67485674b53717478fbf8c0a82f0b7eb618c61f2ea",
       "bytes": 8873,
       "mime": "image/png",
-      "provenanceId": "synthetic-w02-v2"
+      "provenanceId": "synthetic-w04-v2"
     },
     {
       "id": "sprite-kitten-sample",
@@ -17,7 +17,7 @@
       "sha256": "52bd43bc59ed213a633d3eca184bc75815638da30c099b72a638787901235861",
       "bytes": 2295,
       "mime": "image/png",
-      "provenanceId": "synthetic-w02-v2"
+      "provenanceId": "synthetic-w04-v2"
     },
     {
       "id": "audio-voice-sample",
@@ -25,7 +25,23 @@
       "sha256": "2bc54be06dcd9eb100f96338f02393b6bbd061406eeea5af77828c5dcf4cc0f2",
       "bytes": 5685,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w02-v2"
+      "provenanceId": "synthetic-w04-v2"
+    },
+    {
+      "id": "audio-voice-bowl",
+      "path": "/packs/v2/audio/voice-bowl.mp3",
+      "sha256": "d7581cb225fde8fe2b9909b3a5bbaf18222ea30342e8cf64d028268082117339",
+      "bytes": 4222,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w04-v2"
+    },
+    {
+      "id": "audio-voice-table",
+      "path": "/packs/v2/audio/voice-table.mp3",
+      "sha256": "005cc9384e5e5d3e705b841b5160da361001b204ef3de219ea58e098c363d2e3",
+      "bytes": 5685,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w04-v2"
     },
     {
       "id": "audio-sfx-happy",
@@ -33,7 +49,7 @@
       "sha256": "185d6384bf1510feb583d054e1309441cd38d86e4130f93eb685675f0f69a860",
       "bytes": 4013,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w02-v2"
+      "provenanceId": "synthetic-w04-v2"
     },
     {
       "id": "audio-sfx-hint",
@@ -41,7 +57,7 @@
       "sha256": "2b3e8b16162ecdc2152a4d46c59ee0918b9fd50e88ae3948c73fd14030d58536",
       "bytes": 2968,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w02-v2"
+      "provenanceId": "synthetic-w04-v2"
     }
   ]
 }

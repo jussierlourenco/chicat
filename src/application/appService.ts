@@ -1,3 +1,4 @@
+import { AppAudioAdapter } from '@/adapters/audio';
 import { AppIdbRepository } from '@/adapters/idb';
 import { DomesticPinGate, derivePinHash } from '@/adapters/pinCrypto';
 import {
@@ -6,7 +7,10 @@ import {
   verifyPackIntegrity,
 } from '@/adapters/packCache';
 import { exportBackupEnvelope, importBackupValidated, parseAndValidateBackup } from '@/adapters/backup';
+import { M09_MISSION } from '@/content/m09Slice';
+import { toLocalCalendarDay } from '@/domain/learning/clock';
 import type {
+  AssistanceKind,
   BackupPreview,
   CommitAttemptOutcome,
   LearnerLevel,
@@ -30,6 +34,7 @@ const pinGateSingleton = new DomesticPinGate();
 
 export class AppApplicationService {
   readonly repo = new AppIdbRepository();
+  readonly audio = new AppAudioAdapter();
   readonly pinGate = pinGateSingleton;
   private inFlightAttempt = false;
 
@@ -144,7 +149,13 @@ export class AppApplicationService {
     });
   }
 
-  async commitSampleShellStep(selectedOptionId: string, correct: boolean): Promise<CommitAttemptOutcome> {
+  async submitMissionStep(params: {
+    selectedOptionId: string;
+    correct: boolean;
+    assistance: AssistanceKind;
+    firstAttempt: boolean;
+    activeMs?: number;
+  }): Promise<CommitAttemptOutcome> {
     if (this.inFlightAttempt) {
       return { status: 'conflict', reason: 'Duplo toque bloqueado durante gravação' };
     }
@@ -155,27 +166,48 @@ export class AppApplicationService {
       const run = await this.repo.getActiveRun(primary.profile.id);
       if (!run) return { status: 'conflict', reason: 'Nenhuma run ativa' };
 
+      const stepDef = M09_MISSION.steps[Math.min(run.stepIndex, M09_MISSION.steps.length - 1)];
       const nowIso = new Date().toISOString();
-      const localDay = nowIso.slice(0, 10);
+      const localDay = toLocalCalendarDay(nowIso, primary.settings.timezone);
       return await this.repo.commitAttemptAtomic({
         runId: run.id,
-        itemId: `step-${run.stepIndex + 1}`,
-        wordId: run.stepIndex === 0 ? 'W021' : run.stepIndex === 1 ? 'W022' : 'W023',
-        skill: 'listening',
+        itemId: stepDef.id,
+        wordId: stepDef.wordId,
+        skill: stepDef.skill,
+        contextId: stepDef.contextId,
         ordinal: run.nextAttemptOrdinal,
-        selectedOptionId,
-        correct,
-        assistance: 'none',
-        firstAttempt: true,
-        activeMs: 1200,
+        selectedOptionId: params.selectedOptionId,
+        correct: params.correct,
+        assistance: params.assistance,
+        firstAttempt: params.firstAttempt,
+        activeMs: params.activeMs ?? 1200,
         localDay,
         nowIso,
-        totalSteps: 3,
-        rewardId: `sticker-${run.missionId}`,
+        totalSteps: M09_MISSION.steps.length,
+        rewardId: M09_MISSION.rewardId,
       });
     } finally {
       this.inFlightAttempt = false;
     }
+  }
+
+  async commitSampleShellStep(selectedOptionId: string, correct: boolean): Promise<CommitAttemptOutcome> {
+    return this.submitMissionStep({
+      selectedOptionId,
+      correct,
+      assistance: 'none',
+      firstAttempt: true,
+    });
+  }
+
+  async applyDiagnosticLevel(level: LearnerLevel): Promise<void> {
+    const primary = await this.repo.getPrimaryProfile();
+    if (!primary) return;
+    await this.repo.updateSettingsAndLevel({
+      profileId: primary.profile.id,
+      level,
+      settingsPatch: {},
+    });
   }
 
   async pauseRun(runId: string): Promise<RunRecord | null> {
