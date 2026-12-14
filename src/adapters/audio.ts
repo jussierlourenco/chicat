@@ -86,6 +86,13 @@ export class AppAudioAdapter {
       this.activeElement.currentTime = 0;
       this.activeElement = null;
     }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore headless speechSynthesis quirk
+      }
+    }
     this.isPlaying = false;
   }
 
@@ -159,5 +166,61 @@ export class AppAudioAdapter {
 
     this.isPlaying = false;
     return 'played';
+  }
+
+  /**
+   * Speaks English text using native iPadOS/browser speechSynthesis (100% offline on iPadOS)
+   * when audio is unlocked and not muted. Falls back silently if speechSynthesis is absent.
+   */
+  speakEnglish(text: string): boolean {
+    if (!this.unlocked || this.muted || typeof window === 'undefined') return false;
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    try {
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.88;
+      utter.pitch = 1.08;
+      const voices = synth.getVoices?.() ?? [];
+      const preferred =
+        voices.find((v) => v.lang === 'en-US' && /samantha|ava|nicky|allison|karen|aria|ana/i.test(v.name)) ??
+        voices.find((v) => v.lang.startsWith('en-US')) ??
+        voices.find((v) => v.lang.startsWith('en'));
+      if (preferred) utter.voice = preferred;
+      synth.speak(utter);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Plays a short sound effect (meow, pop, drink, chime) without blocking voice replay tracking.
+   */
+  async playSfx(url: string, volume = 0.7): Promise<void> {
+    if (!this.unlocked || this.muted || typeof window === 'undefined') return;
+    try {
+      if (this.ctx) {
+        const res = await fetch(url);
+        const buf = await res.arrayBuffer();
+        const decoded = await this.ctx.decodeAudioData(buf.slice(0));
+        const src = this.ctx.createBufferSource();
+        const gain = this.ctx.createGain();
+        gain.gain.value = Math.max(0, Math.min(1, volume));
+        src.buffer = decoded;
+        src.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(0);
+        return;
+      }
+      if (typeof Audio !== 'undefined') {
+        const el = new Audio(url);
+        el.volume = Math.max(0, Math.min(1, volume));
+        await el.play().catch(() => undefined);
+      }
+    } catch {
+      // Ignore missing SFX or headless audio quirk
+    }
   }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { AppApplicationService, type AppBootState } from '@/application/appService';
 import type { LearnerLevel } from '@/domain/types';
@@ -87,31 +88,37 @@ export default function HomePage() {
 
   if (!boot) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-lg font-semibold">Carregando dados locais...</p>
+      <main className="mx-auto max-w-4xl px-4 py-10">
+        <p className="text-lg font-semibold">Preparando a casinha...</p>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6 flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#D7EAF4] px-5 py-4 border border-[#3C3433]/10">
+    <main className="mx-auto max-w-5xl px-4 py-5 flex flex-col gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-[#FCE6D8] via-[#FFF6E9] to-[#DDF0E4] px-5 py-4 border-2 border-[#4A3728]/15 shadow-sm">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">Little English Adventure</h1>
-          <p className="text-sm text-[#3C3433]/80">
-            Mascote provisório original · Local-first · Sem rastreadores
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#4A3728]">
+            Little English Adventure
+          </h1>
+          <p className="text-sm font-medium text-[#4A3728]/75">
+            Uma pequena aventura todos os dias · Offline & sem rastreadores
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-sm font-semibold">
+        <div className="flex flex-wrap gap-2 text-sm font-bold">
           <span
             data-testid="network-status"
-            className={`rounded-full px-3 py-1.5 ${isOnline ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'}`}
+            className={`rounded-full px-3.5 py-1.5 border border-[#4A3728]/10 ${
+              isOnline ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'
+            }`}
           >
             {isOnline ? 'Online' : 'Offline'}
           </span>
           <span
             data-testid="pack-status"
-            className={`rounded-full px-3 py-1.5 ${boot.pack.ready ? 'bg-[#D5E9D4]' : 'bg-[#EBC56D]'}`}
+            className={`rounded-full px-3.5 py-1.5 border border-[#4A3728]/10 ${
+              boot.pack.ready ? 'bg-[#D5E9D4]' : 'bg-[#EBC56D]'
+            }`}
           >
             {boot.pack.ready
               ? `Offline Ready (${boot.pack.activeVersion})`
@@ -121,17 +128,34 @@ export default function HomePage() {
       </header>
 
       {statusMessage && (
-        <div role="status" data-testid="home-status" className="rounded-xl bg-[#F6D6C8]/70 px-4 py-3 font-medium">
+        <div
+          role="status"
+          data-testid="home-status"
+          className="rounded-2xl bg-[#F6D6C8]/80 px-4 py-3 font-semibold border border-[#4A3728]/15"
+        >
           {statusMessage}
         </div>
       )}
 
       {!boot.profile ? (
-        <section className="rounded-2xl bg-white/95 p-6 border border-[#3C3433]/15 flex flex-col gap-4 shadow-sm">
+        <section className="rounded-3xl bg-white/95 p-5 sm:p-6 border-2 border-[#4A3728]/15 flex flex-col gap-5 shadow-md">
+          <div className="overflow-hidden rounded-2xl border-2 border-[#4A3728]/15">
+            <Image
+              src="/art/home-hero.png"
+              alt="Gatinha e exploradora em uma casinha acolhedora"
+              width={1200}
+              height={675}
+              className="w-full h-48 sm:h-64 object-cover"
+              priority
+            />
+          </div>
+
           <div>
-            <h2 className="text-xl font-bold">Configuração inicial do responsável</h2>
-            <p className="text-sm text-[#3C3433]/80 mt-1">
-              Nenhum dado pessoal real é exigido. O progresso fica salvo apenas neste iPad/navegador.
+            <h2 className="text-xl font-bold text-[#4A3728]">
+              Bem-vinda à Aventura! (Configuração inicial)
+            </h2>
+            <p className="text-sm text-[#4A3728]/80 mt-1">
+              O progresso fica salvo apenas neste iPad. Escolha a roupa da exploradora e um PIN adulto para proteger os ajustes.
             </p>
           </div>
 
@@ -147,23 +171,24 @@ export default function HomePage() {
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="Ex.: Pequena Exploradora"
-                className="min-h-[48px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[48px] rounded-xl border-2 border-[#4A3728]/20 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="avatar" className="text-sm font-semibold">
-                Avatar da aventura
+                Visual da exploradora &amp; gatinha
               </label>
               <select
                 id="avatar"
                 data-testid="onboarding-avatar"
                 value={avatarId}
                 onChange={(e) => setAvatarId(e.target.value)}
-                className="min-h-[48px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[48px] rounded-xl border-2 border-[#4A3728]/20 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
-                <option value="kitten-sage">Gatinha creme (lenço sálvia)</option>
-                <option value="explorer-sky">Explorador(a) céu</option>
+                <option value="kitten-sage">Vestido sálvia &amp; gatinha creme</option>
+                <option value="explorer-sky">Vestido céu azul &amp; gatinha creme</option>
+                <option value="star-peach">Vestido pêssego &amp; gatinha creme</option>
               </select>
             </div>
 
@@ -176,7 +201,7 @@ export default function HomePage() {
                 data-testid="onboarding-level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as LearnerLevel)}
-                className="min-h-[48px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[48px] rounded-xl border-2 border-[#4A3728]/20 bg-[#FFF8EE] px-3 focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
                 <option value="intro">Intro (2 opções e demonstração)</option>
                 <option value="basic">Básico (3 opções)</option>
@@ -200,7 +225,7 @@ export default function HomePage() {
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                 placeholder="••••"
-                className="min-h-[48px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 tracking-widest focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[48px] rounded-xl border-2 border-[#4A3728]/20 bg-[#FFF8EE] px-3 tracking-widest focus-visible:outline-3 focus-visible:outline-[#245B91]"
               />
             </div>
 
@@ -209,14 +234,14 @@ export default function HomePage() {
                 type="submit"
                 data-testid="onboarding-submit"
                 disabled={busy || pin.length < 4}
-                className="min-h-[48px] rounded-xl bg-[#895447] px-6 py-3 text-white font-bold disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[52px] rounded-2xl bg-[#D97757] px-7 py-3 text-white font-bold shadow-sm disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
-                Criar perfil local
+                Começar Aventura!
               </button>
               <Link
                 href="/parents/backup/"
                 data-testid="onboarding-restore-link"
-                className="min-h-[48px] inline-flex items-center rounded-xl bg-[#D7EAF4] px-5 py-3 text-[#3C3433] font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[52px] inline-flex items-center rounded-2xl bg-[#D7EAF4] px-5 py-3 text-[#3C3433] font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
                 Restaurar de backup JSON
               </Link>
@@ -224,27 +249,43 @@ export default function HomePage() {
           </form>
         </section>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          <section className="md:col-span-7 rounded-2xl bg-white/95 p-6 border border-[#3C3433]/15 flex flex-col gap-4 shadow-sm">
-            <h2 className="text-2xl font-bold">
-              Olá{boot.profile.nickname ? `, ${boot.profile.nickname}` : ''}!
-            </h2>
-            <p className="text-base text-[#3C3433]/85">
-              Nível atual: <strong>{boot.profile.level}</strong> ·{' '}
-              {boot.activeRun
-                ? `Missão em andamento: ${boot.activeRun.missionId} (passo ${boot.activeRun.stepIndex}/3)`
-                : 'Pronta para uma nova aventura.'}
-            </p>
+        <div className="flex flex-col gap-5">
+          <section className="rounded-3xl bg-white/95 p-4 sm:p-5 border-2 border-[#4A3728]/15 shadow-md flex flex-col gap-4">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-[#4A3728]/15">
+              <Image
+                src="/art/home-hero.png"
+                alt="Cenário acolhedor da casinha com gatinha e exploradora"
+                width={1200}
+                height={675}
+                className="w-full h-56 sm:h-72 object-cover"
+                priority
+              />
+              <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#FFFDF8]/92 px-4 py-3 border border-[#4A3728]/15">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#4A3728]">
+                    Olá{boot.profile.nickname ? `, ${boot.profile.nickname}` : ''}!
+                  </h2>
+                  <p className="text-sm font-medium text-[#4A3728]/80">
+                    {boot.activeRun
+                      ? `Missão em andamento: ${boot.activeRun.missionId} (passo ${boot.activeRun.stepIndex}/3)`
+                      : 'A gatinha está esperando você na casinha!'}
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#FBE7B2] px-3.5 py-1.5 text-sm font-bold text-[#4A3728]">
+                  ★ Nível {boot.profile.level}
+                </span>
+              </div>
+            </div>
 
             {!boot.pack.ready && (
               <div
                 data-testid="pack-recovery-banner"
-                className="rounded-xl bg-[#EBC56D]/40 p-4 border border-[#895447]/30 flex flex-col gap-3"
+                className="rounded-2xl bg-[#EBC56D]/45 p-4 border-2 border-[#895447]/30 flex flex-col gap-3"
               >
-                <p className="font-semibold">
-                  Pacote offline indisponível ou incompleto: {boot.pack.reason}
+                <p className="font-bold text-[#4A3728]">
+                  Baixe o pacote da casinha no Wi-Fi para jogar offline: {boot.pack.reason}
                 </p>
-                <label className="flex items-center gap-2 text-sm font-medium min-h-[44px]">
+                <label className="flex items-center gap-2 text-sm font-semibold min-h-[44px]">
                   <input
                     type="checkbox"
                     data-testid="wifi-confirm-checkbox"
@@ -252,59 +293,59 @@ export default function HomePage() {
                     onChange={(e) => setWifiConfirmed(e.target.checked)}
                     className="h-5 w-5"
                   />
-                  Confirmo que estou em Wi-Fi para baixar o pacote (~0,03 MB sintético).
+                  Estou no Wi-Fi para baixar os cenários e áudios (~5 MB).
                 </label>
                 <button
                   type="button"
                   data-testid="btn-download-v1"
                   disabled={!wifiConfirmed || busy}
                   onClick={handleDownloadPack}
-                  className="min-h-[48px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold w-fit disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                  className="min-h-[50px] rounded-2xl bg-[#D97757] px-6 py-3 text-white font-bold w-fit disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-[#245B91]"
                 >
                   Baixar pacote v1 com verificação
                 </button>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <nav className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Menu principal">
               <Link
                 href="/play/"
                 data-testid="nav-play"
-                className="min-h-[56px] inline-flex items-center rounded-2xl bg-[#895447] px-7 py-3 text-white text-lg font-bold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D97757] hover:bg-[#c86647] px-6 py-4 text-white text-xl font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
-                {boot.activeRun ? 'Continuar Aventura' : 'Jogar (Shell W02)'}
+                <span aria-hidden="true">▶</span>
+                <span>{boot.activeRun ? 'Continuar Aventura' : "Let's Play!"}</span>
               </Link>
               <Link
                 href="/collection/"
                 data-testid="nav-collection"
-                className="min-h-[56px] inline-flex items-center rounded-2xl bg-[#D5E9D4] px-6 py-3 text-[#3C3433] text-lg font-bold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D5E9D4] hover:bg-[#c3dfc2] px-6 py-4 text-[#3C3433] text-lg font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
-                Coleção
+                <span aria-hidden="true">♡</span>
+                <span>Meu Cantinho &amp; Álbum</span>
               </Link>
               <Link
                 href="/parents/"
                 data-testid="nav-parents"
-                className="min-h-[56px] inline-flex items-center rounded-2xl bg-[#D7EAF4] px-5 py-3 text-[#3C3433] font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D7EAF4] hover:bg-[#c4e0ef] px-5 py-4 text-[#3C3433] text-lg font-bold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
-                Pais (PIN)
+                <span aria-hidden="true">⚙</span>
+                <span>Pais (PIN)</span>
               </Link>
-            </div>
+            </nav>
           </section>
 
-          <aside className="md:col-span-5 rounded-2xl bg-[#D5E9D4]/45 p-5 border border-[#3C3433]/10 flex flex-col gap-2 text-sm">
-            <h3 className="text-lg font-bold">Estado do Dispositivo</h3>
-            <p>
-              <strong>Persistent Storage:</strong>{' '}
-              <span data-testid="persistent-status">{String(boot.persistentStorage ?? 'n/a')}</span>
-            </p>
-            <p>
-              <strong>Aviso de armazenamento:</strong> o navegador pode limpar dados locais após longo desuso; exporte backups regularmente na área dos pais.
-            </p>
-            <p>
-              <strong>Tempo ativo na sessão:</strong>{' '}
-              <span data-testid="session-active-ms">{boot.activeSession?.activeMs ?? 0} ms</span>
-            </p>
-          </aside>
+          <footer className="rounded-2xl bg-[#FFFDF8]/80 px-4 py-3 border border-[#4A3728]/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A3728]/75">
+            <span>
+              Armazenamento persistente:{' '}
+              <strong data-testid="persistent-status">{String(boot.persistentStorage ?? 'n/a')}</strong>
+            </span>
+            <span>
+              Tempo ativo na sessão:{' '}
+              <strong data-testid="session-active-ms">{boot.activeSession?.activeMs ?? 0} ms</strong>
+            </span>
+            <span>Exporte backups periodicamente em Pais → Backup.</span>
+          </footer>
         </div>
       )}
     </main>

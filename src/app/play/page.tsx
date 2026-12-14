@@ -173,6 +173,9 @@ export default function PlayHousePage() {
       volume: boot.settings?.voiceVolume ?? 0.9,
       isReplay,
     });
+    if (res === 'played') {
+      service.audio.speakEnglish(currentStep.instructionEn);
+    }
     setAudio(service.audio.getMetrics());
     if (res === 'played') {
       setStatusMsg(isReplay ? 'Ouvindo novamente (sem penalidade).' : currentStep.instructionEn);
@@ -202,9 +205,12 @@ export default function PlayHousePage() {
     setReviewMode(false);
     await service.startSampleShellRun(mission.id);
     await reloadBoot();
-    await service.audio.play(`/packs/${packVersion}/${mission.steps[0].audioRelPath}`, {
+    const res = await service.audio.play(`/packs/${packVersion}/${mission.steps[0].audioRelPath}`, {
       volume: boot.settings?.voiceVolume ?? 0.9,
     });
+    if (res === 'played') {
+      service.audio.speakEnglish(mission.steps[0].instructionEn);
+    }
     setAudio(service.audio.getMetrics());
     setStatusMsg(`Missão iniciada: ${mission.titleEn}`);
   };
@@ -233,9 +239,7 @@ export default function PlayHousePage() {
       setUsedHint(false);
       setOrderedSelection([]);
       setHappySignal((s) => s + 1);
-      await service.audio.play(`/packs/${packVersion}/audio/sfx-happy.mp3`, {
-        volume: boot.settings?.sfxVolume ?? 0.8,
-      });
+      void service.audio.playSfx(`/packs/${packVersion}/audio/sfx-happy.mp3`, boot.settings?.sfxVolume ?? 0.8);
 
       if (outcome.status === 'committed' && outcome.run.status === 'completed') {
         const rewardId = outcome.reward?.rewardId ?? activeMission.rewardId;
@@ -251,9 +255,7 @@ export default function PlayHousePage() {
     const nextErr = consecutiveErrors + 1;
     setConsecutiveErrors(nextErr);
     const nextScaffold = resolveStepScaffolding(profileLevel, nextErr);
-    await service.audio.play(`/packs/${packVersion}/audio/sfx-hint.mp3`, {
-      volume: boot.settings?.sfxVolume ?? 0.8,
-    });
+    void service.audio.playSfx(`/packs/${packVersion}/audio/sfx-hint.mp3`, boot.settings?.sfxVolume ?? 0.8);
     setStatusMsg(`${nextScaffold.feedbackEn} ${nextScaffold.feedbackPt}`);
     await reloadBoot();
   };
@@ -267,6 +269,13 @@ export default function PlayHousePage() {
 
   const handleHotspotTap = async (target: 'kitten' | 'water-bowl' | 'table' | 'window') => {
     await service.audio.unlockByGesture();
+    if (target === 'kitten') {
+      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-meow.mp3`, boot.settings?.sfxVolume ?? 0.75);
+    } else if (target === 'water-bowl') {
+      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-drink.mp3`, boot.settings?.sfxVolume ?? 0.75);
+    } else {
+      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-pop.mp3`, boot.settings?.sfxVolume ?? 0.75);
+    }
     if (!run || run.status !== 'active' || mechanic.usesSequenceBlocks) {
       setHappySignal((s) => s + 1);
       setStatusMsg('A gatinha gostou do carinho!');
@@ -497,10 +506,11 @@ export default function PlayHousePage() {
         </section>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <section className="lg:col-span-7 flex flex-col gap-3">
+          <section className="lg:col-span-8 flex flex-col gap-3">
             <HouseStage
               packVersion={packVersion}
               sceneId={activeSceneId}
+              avatarId={boot.profile.avatarId}
               bannerText={stageBannerText}
               reducedMotion={reducedMotion}
               paused={run?.status === 'paused'}
@@ -509,7 +519,7 @@ export default function PlayHousePage() {
             />
           </section>
 
-          <section className="lg:col-span-5 rounded-2xl bg-white/95 p-5 border border-[#3C3433]/15 flex flex-col gap-4">
+          <section className="lg:col-span-4 rounded-3xl bg-white/95 p-5 border-2 border-[#4A3728]/15 flex flex-col gap-4 shadow-md">
             <div role="status" aria-live="polite" data-testid="play-status" className="rounded-xl bg-[#F6D6C8]/65 px-4 py-3 font-medium">
               {statusMsg}
             </div>
@@ -693,10 +703,10 @@ export default function PlayHousePage() {
                           data-testid={`play-opt-${opt.id}`}
                           disabled={run.status !== 'active'}
                           onClick={() => handleOption(opt.id)}
-                          className={`min-h-[56px] min-w-[104px] rounded-xl px-5 py-3 font-bold text-lg focus-visible:outline-3 focus-visible:outline-[#245B91] ${
+                          className={`min-h-[60px] min-w-[112px] rounded-2xl border-2 px-5 py-3 font-extrabold text-lg shadow-sm active:scale-95 transition-transform focus-visible:outline-3 focus-visible:outline-[#245B91] ${
                             isRevealed
-                              ? 'bg-[#D5E9D4] text-[#3C3433] ring-4 ring-[#895447]'
-                              : 'bg-[#895447] text-white'
+                              ? 'bg-[#D5E9D4] border-[#4A3728] text-[#3C3433] ring-4 ring-[#D97757]'
+                              : 'bg-[#D97757] border-[#4A3728]/20 text-white hover:bg-[#c86647]'
                           }`}
                         >
                           {opt.labelEn}

@@ -6,42 +6,42 @@
     {
       "id": "bg-s01-bedroom",
       "path": "/packs/v1/backgrounds/room-s01-bedroom.png",
-      "sha256": "e7962f3da6f32e97f8320c72937e2227e717ffd3e3156a9f0db9462e63b0e949",
-      "bytes": 7161,
+      "sha256": "4668febc65f9ed0d4f68b4e16becd4ca447bef87f2ebe42496057da01a9f4310",
+      "bytes": 376548,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "bg-s02-living",
       "path": "/packs/v1/backgrounds/room-s02-living.png",
-      "sha256": "327e4ec8f6e43a13f6cfc16cfb854ed982a26ea955ab7c8d561c1d5fabaf4d61",
-      "bytes": 7161,
+      "sha256": "95c2aead9e340aa106928b1c44945c7cda9af88e22c5c15d73f509386afa5c99",
+      "bytes": 386977,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "bg-s03-kitchen",
       "path": "/packs/v1/backgrounds/room-s03-kitchen.png",
-      "sha256": "185d694b5ce514adc367b2be82a1ba36510e706d8aa390022ba270aa46128c03",
-      "bytes": 7161,
+      "sha256": "64cd43d64fe28cdde8e2a5f14d2db12af95e85de5f62b45a9942393e5c8d3dac",
+      "bytes": 318400,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "bg-s04-bathroom",
       "path": "/packs/v1/backgrounds/room-s04-bathroom.png",
-      "sha256": "ad1c6293af4532eb666646d0cf819b46c599d66c3c79860bd2bfa8df725f5466",
-      "bytes": 7158,
+      "sha256": "fc06027a53a0b98b7ca62fc0d58f76de3e50818703790c3e408f5a89d2934faa",
+      "bytes": 378370,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "bg-s05-garden",
       "path": "/packs/v1/backgrounds/room-s05-garden.png",
-      "sha256": "73a2c59290daa74ea481fc76d6681c2f26da7a8e2914d9e62566994c8a9b450d",
-      "bytes": 7164,
+      "sha256": "bd8013811e46d173de6ccc7f9e588db5737c86cca5a113d6263149cf708f7780",
+      "bytes": 369389,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "bg-room-sample",
@@ -49,7 +49,7 @@
       "sha256": "8d4df5e375bf490a3a6f1f67485674b53717478fbf8c0a82f0b7eb618c61f2ea",
       "bytes": 8873,
       "mime": "image/png",
-      "provenanceId": "synthetic-w05-v1"
+      "provenanceId": "cr01-storybook-v1"
     },
     {
       "id": "sprite-kitten-sample",
@@ -86,7 +86,7 @@
     {
       "id": "audio-sfx-happy",
       "path": "/packs/v1/audio/sfx-happy.mp3",
-      "sha256": "185d6384bf1510feb583d054e1309441cd38d86e4130f93eb685675f0f69a860",
+      "sha256": "712fc6810e9badb84ee23c62ea5f24c6cf0f61dd16a9c4f38396d06c4c91701a",
       "bytes": 4013,
       "mime": "audio/mpeg",
       "provenanceId": "synthetic-w05-v1"
@@ -94,8 +94,8 @@
     {
       "id": "audio-sfx-hint",
       "path": "/packs/v1/audio/sfx-hint.mp3",
-      "sha256": "2b3e8b16162ecdc2152a4d46c59ee0918b9fd50e88ae3948c73fd14030d58536",
-      "bytes": 2968,
+      "sha256": "ca011959498d90b955448e77e290b435aff6a184a8547a6e5ea2bb9a93f1a0d9",
+      "bytes": 2759,
       "mime": "audio/mpeg",
       "provenanceId": "synthetic-w05-v1"
     },
@@ -498,6 +498,30 @@
       "bytes": 2890,
       "mime": "audio/mpeg",
       "provenanceId": "synthetic-w05-v1"
+    },
+    {
+      "id": "sfx-meow",
+      "path": "/packs/v1/audio/sfx-meow.mp3",
+      "sha256": "10d2786b914a730914938afdf3f15987d1c1fe22b8c0ee1fdfd824a847dd3d95",
+      "bytes": 3595,
+      "mime": "audio/mpeg",
+      "provenanceId": "cr01-sfx-synth-v1"
+    },
+    {
+      "id": "sfx-pop",
+      "path": "/packs/v1/audio/sfx-pop.mp3",
+      "sha256": "411776bb5cb3e63db287d497e169836cfa75eea1d3e5493f61d1387682552d34",
+      "bytes": 1505,
+      "mime": "audio/mpeg",
+      "provenanceId": "cr01-sfx-synth-v1"
+    },
+    {
+      "id": "sfx-drink",
+      "path": "/packs/v1/audio/sfx-drink.mp3",
+      "sha256": "4dc364028f3ee4306d442c3dc1c2eb52db307df4c4edbef0559f2c3582cb3384",
+      "bytes": 3386,
+      "mime": "audio/mpeg",
+      "provenanceId": "cr01-sfx-synth-v1"
     }
   ]
 }

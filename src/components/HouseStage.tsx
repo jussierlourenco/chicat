@@ -7,6 +7,7 @@ import type { HouseScene, HouseSceneKey } from '@/game/HouseScene';
 interface HouseStageProps {
   packVersion: string;
   sceneId: HouseSceneKey;
+  avatarId?: string;
   bannerText: string;
   reducedMotion: boolean;
   paused: boolean;
@@ -17,6 +18,7 @@ interface HouseStageProps {
 export function HouseStage({
   packVersion,
   sceneId,
+  avatarId,
   bannerText,
   reducedMotion,
   paused,
@@ -26,13 +28,16 @@ export function HouseStage({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<HouseScene | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
-  const bridgeRef = useRef({ packVersion, sceneId, bannerText, reducedMotion, onHotspotTap });
+  const bridgeRef = useRef({ packVersion, sceneId, avatarId, bannerText, reducedMotion, onHotspotTap });
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
-    bridgeRef.current = { packVersion, sceneId, bannerText, reducedMotion, onHotspotTap };
+    bridgeRef.current = { packVersion, sceneId, avatarId, bannerText, reducedMotion, onHotspotTap };
+  }, [packVersion, sceneId, avatarId, bannerText, reducedMotion, onHotspotTap]);
+
+  useEffect(() => {
     sceneRef.current?.syncView(sceneId, bannerText, reducedMotion);
-  }, [packVersion, sceneId, bannerText, reducedMotion, onHotspotTap]);
+  }, [sceneId, bannerText, reducedMotion]);
 
   useEffect(() => {
     if (happySignal > 0) {
@@ -67,6 +72,7 @@ export function HouseStage({
       const scene = new HouseSceneClass({
         packVersion: bridgeRef.current.packVersion,
         sceneId: bridgeRef.current.sceneId,
+        avatarId: bridgeRef.current.avatarId,
         bannerText: bridgeRef.current.bannerText,
         reducedMotion: bridgeRef.current.reducedMotion,
         onHotspotTap: (target) => bridgeRef.current.onHotspotTap(target),
@@ -126,7 +132,7 @@ export function HouseStage({
   }, []);
 
   return (
-    <div className="relative w-full aspect-[4/3] max-h-[520px] rounded-2xl border-2 border-[#895447]/30 bg-[#FFF8EE] overflow-hidden shadow-sm">
+    <div className="relative w-full aspect-[4/3] max-h-[600px] rounded-3xl border-4 border-[#4A3728]/20 bg-[#FFF8EE] overflow-hidden shadow-md">
       <div
         ref={containerRef}
         data-testid="m09-phaser-stage"
