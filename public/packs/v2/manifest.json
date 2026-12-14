@@ -4,12 +4,52 @@
   "engineVersion": "1.0.0",
   "assets": [
     {
+      "id": "bg-s01-bedroom",
+      "path": "/packs/v2/backgrounds/room-s01-bedroom.png",
+      "sha256": "e7962f3da6f32e97f8320c72937e2227e717ffd3e3156a9f0db9462e63b0e949",
+      "bytes": 7161,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "bg-s02-living",
+      "path": "/packs/v2/backgrounds/room-s02-living.png",
+      "sha256": "327e4ec8f6e43a13f6cfc16cfb854ed982a26ea955ab7c8d561c1d5fabaf4d61",
+      "bytes": 7161,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "bg-s03-kitchen",
+      "path": "/packs/v2/backgrounds/room-s03-kitchen.png",
+      "sha256": "185d694b5ce514adc367b2be82a1ba36510e706d8aa390022ba270aa46128c03",
+      "bytes": 7161,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "bg-s04-bathroom",
+      "path": "/packs/v2/backgrounds/room-s04-bathroom.png",
+      "sha256": "ad1c6293af4532eb666646d0cf819b46c599d66c3c79860bd2bfa8df725f5466",
+      "bytes": 7158,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "bg-s05-garden",
+      "path": "/packs/v2/backgrounds/room-s05-garden.png",
+      "sha256": "73a2c59290daa74ea481fc76d6681c2f26da7a8e2914d9e62566994c8a9b450d",
+      "bytes": 7164,
+      "mime": "image/png",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
       "id": "bg-room-sample",
       "path": "/packs/v2/backgrounds/room-poc.png",
       "sha256": "8d4df5e375bf490a3a6f1f67485674b53717478fbf8c0a82f0b7eb618c61f2ea",
       "bytes": 8873,
       "mime": "image/png",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "sprite-kitten-sample",
@@ -17,7 +57,7 @@
       "sha256": "52bd43bc59ed213a633d3eca184bc75815638da30c099b72a638787901235861",
       "bytes": 2295,
       "mime": "image/png",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "audio-voice-sample",
@@ -25,7 +65,7 @@
       "sha256": "2bc54be06dcd9eb100f96338f02393b6bbd061406eeea5af77828c5dcf4cc0f2",
       "bytes": 5685,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "audio-voice-bowl",
@@ -33,7 +73,7 @@
       "sha256": "d7581cb225fde8fe2b9909b3a5bbaf18222ea30342e8cf64d028268082117339",
       "bytes": 4222,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "audio-voice-table",
@@ -41,7 +81,7 @@
       "sha256": "005cc9384e5e5d3e705b841b5160da361001b204ef3de219ea58e098c363d2e3",
       "bytes": 5685,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "audio-sfx-happy",
@@ -49,7 +89,7 @@
       "sha256": "185d6384bf1510feb583d054e1309441cd38d86e4130f93eb685675f0f69a860",
       "bytes": 4013,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
     },
     {
       "id": "audio-sfx-hint",
@@ -57,7 +97,407 @@
       "sha256": "2b3e8b16162ecdc2152a4d46c59ee0918b9fd50e88ae3948c73fd14030d58536",
       "bytes": 2968,
       "mime": "audio/mpeg",
-      "provenanceId": "synthetic-w04-v2"
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w001",
+      "path": "/packs/v2/audio/voice-w001.mp3",
+      "sha256": "83f88e5eac425cf65953711f6a4f2bffabda23cebdeb40ddd8adc117c56d3646",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w002",
+      "path": "/packs/v2/audio/voice-w002.mp3",
+      "sha256": "4ec939e642359f97b4d4828df4491505075efa395459cc848345371e9a2eb2a4",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w003",
+      "path": "/packs/v2/audio/voice-w003.mp3",
+      "sha256": "4d94f681399b45aa5de9b32d44382ec2ecbc8794833470b402e15a3b70782595",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w004",
+      "path": "/packs/v2/audio/voice-w004.mp3",
+      "sha256": "e862bdd10e0eb64b8befb2d8587de3c87bf27a222d975dd8498c329dfcb5b496",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w005",
+      "path": "/packs/v2/audio/voice-w005.mp3",
+      "sha256": "a56c02f50d1bdb1975a1cc0b8d50aaa4af74d0e94d3a2531b32e476c7bf1b9dc",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w006",
+      "path": "/packs/v2/audio/voice-w006.mp3",
+      "sha256": "c931b52d21daf3f1770ce2886dc38ca992b50fe4e5d89cb21bbd8d894e5455f7",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w007",
+      "path": "/packs/v2/audio/voice-w007.mp3",
+      "sha256": "5a7c6d756105bf1aeb399410e50a06c4be8d0e1933812f4d53150acc57abb473",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w008",
+      "path": "/packs/v2/audio/voice-w008.mp3",
+      "sha256": "fe52cc03e3b4d05f9dd86d90d07de1b5b0ba8086225c4f26cf0214bcaff5eb7d",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w009",
+      "path": "/packs/v2/audio/voice-w009.mp3",
+      "sha256": "88c83f858e830567dd64c18b7bf9981589348613ccb6d0c627b804ee50116b52",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w010",
+      "path": "/packs/v2/audio/voice-w010.mp3",
+      "sha256": "4143f7b37bae031a6902031e4c82b728bb9990b4854235b016d2e8fc4a1adadb",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w011",
+      "path": "/packs/v2/audio/voice-w011.mp3",
+      "sha256": "c3d08830358ac9556eb98e0b384a17b306c324870de59bce82b18be941b92709",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w012",
+      "path": "/packs/v2/audio/voice-w012.mp3",
+      "sha256": "9b891188df59ac84ab1289761603c0a1162f574c18c5f73664d00e6aff5412ec",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w013",
+      "path": "/packs/v2/audio/voice-w013.mp3",
+      "sha256": "83f88e5eac425cf65953711f6a4f2bffabda23cebdeb40ddd8adc117c56d3646",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w014",
+      "path": "/packs/v2/audio/voice-w014.mp3",
+      "sha256": "4ec939e642359f97b4d4828df4491505075efa395459cc848345371e9a2eb2a4",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w015",
+      "path": "/packs/v2/audio/voice-w015.mp3",
+      "sha256": "4d94f681399b45aa5de9b32d44382ec2ecbc8794833470b402e15a3b70782595",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w016",
+      "path": "/packs/v2/audio/voice-w016.mp3",
+      "sha256": "e862bdd10e0eb64b8befb2d8587de3c87bf27a222d975dd8498c329dfcb5b496",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w017",
+      "path": "/packs/v2/audio/voice-w017.mp3",
+      "sha256": "a56c02f50d1bdb1975a1cc0b8d50aaa4af74d0e94d3a2531b32e476c7bf1b9dc",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w018",
+      "path": "/packs/v2/audio/voice-w018.mp3",
+      "sha256": "c931b52d21daf3f1770ce2886dc38ca992b50fe4e5d89cb21bbd8d894e5455f7",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w019",
+      "path": "/packs/v2/audio/voice-w019.mp3",
+      "sha256": "5a7c6d756105bf1aeb399410e50a06c4be8d0e1933812f4d53150acc57abb473",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w020",
+      "path": "/packs/v2/audio/voice-w020.mp3",
+      "sha256": "fe52cc03e3b4d05f9dd86d90d07de1b5b0ba8086225c4f26cf0214bcaff5eb7d",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w021",
+      "path": "/packs/v2/audio/voice-w021.mp3",
+      "sha256": "88c83f858e830567dd64c18b7bf9981589348613ccb6d0c627b804ee50116b52",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w022",
+      "path": "/packs/v2/audio/voice-w022.mp3",
+      "sha256": "4143f7b37bae031a6902031e4c82b728bb9990b4854235b016d2e8fc4a1adadb",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w023",
+      "path": "/packs/v2/audio/voice-w023.mp3",
+      "sha256": "c3d08830358ac9556eb98e0b384a17b306c324870de59bce82b18be941b92709",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w024",
+      "path": "/packs/v2/audio/voice-w024.mp3",
+      "sha256": "9b891188df59ac84ab1289761603c0a1162f574c18c5f73664d00e6aff5412ec",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w025",
+      "path": "/packs/v2/audio/voice-w025.mp3",
+      "sha256": "83f88e5eac425cf65953711f6a4f2bffabda23cebdeb40ddd8adc117c56d3646",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w026",
+      "path": "/packs/v2/audio/voice-w026.mp3",
+      "sha256": "4ec939e642359f97b4d4828df4491505075efa395459cc848345371e9a2eb2a4",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w027",
+      "path": "/packs/v2/audio/voice-w027.mp3",
+      "sha256": "4d94f681399b45aa5de9b32d44382ec2ecbc8794833470b402e15a3b70782595",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w028",
+      "path": "/packs/v2/audio/voice-w028.mp3",
+      "sha256": "e862bdd10e0eb64b8befb2d8587de3c87bf27a222d975dd8498c329dfcb5b496",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w029",
+      "path": "/packs/v2/audio/voice-w029.mp3",
+      "sha256": "a56c02f50d1bdb1975a1cc0b8d50aaa4af74d0e94d3a2531b32e476c7bf1b9dc",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w030",
+      "path": "/packs/v2/audio/voice-w030.mp3",
+      "sha256": "c931b52d21daf3f1770ce2886dc38ca992b50fe4e5d89cb21bbd8d894e5455f7",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w031",
+      "path": "/packs/v2/audio/voice-w031.mp3",
+      "sha256": "5a7c6d756105bf1aeb399410e50a06c4be8d0e1933812f4d53150acc57abb473",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w032",
+      "path": "/packs/v2/audio/voice-w032.mp3",
+      "sha256": "fe52cc03e3b4d05f9dd86d90d07de1b5b0ba8086225c4f26cf0214bcaff5eb7d",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w033",
+      "path": "/packs/v2/audio/voice-w033.mp3",
+      "sha256": "88c83f858e830567dd64c18b7bf9981589348613ccb6d0c627b804ee50116b52",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w034",
+      "path": "/packs/v2/audio/voice-w034.mp3",
+      "sha256": "4143f7b37bae031a6902031e4c82b728bb9990b4854235b016d2e8fc4a1adadb",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w035",
+      "path": "/packs/v2/audio/voice-w035.mp3",
+      "sha256": "c3d08830358ac9556eb98e0b384a17b306c324870de59bce82b18be941b92709",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w036",
+      "path": "/packs/v2/audio/voice-w036.mp3",
+      "sha256": "9b891188df59ac84ab1289761603c0a1162f574c18c5f73664d00e6aff5412ec",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w037",
+      "path": "/packs/v2/audio/voice-w037.mp3",
+      "sha256": "83f88e5eac425cf65953711f6a4f2bffabda23cebdeb40ddd8adc117c56d3646",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w038",
+      "path": "/packs/v2/audio/voice-w038.mp3",
+      "sha256": "4ec939e642359f97b4d4828df4491505075efa395459cc848345371e9a2eb2a4",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w039",
+      "path": "/packs/v2/audio/voice-w039.mp3",
+      "sha256": "4d94f681399b45aa5de9b32d44382ec2ecbc8794833470b402e15a3b70782595",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w040",
+      "path": "/packs/v2/audio/voice-w040.mp3",
+      "sha256": "e862bdd10e0eb64b8befb2d8587de3c87bf27a222d975dd8498c329dfcb5b496",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w041",
+      "path": "/packs/v2/audio/voice-w041.mp3",
+      "sha256": "a56c02f50d1bdb1975a1cc0b8d50aaa4af74d0e94d3a2531b32e476c7bf1b9dc",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w042",
+      "path": "/packs/v2/audio/voice-w042.mp3",
+      "sha256": "c931b52d21daf3f1770ce2886dc38ca992b50fe4e5d89cb21bbd8d894e5455f7",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w043",
+      "path": "/packs/v2/audio/voice-w043.mp3",
+      "sha256": "5a7c6d756105bf1aeb399410e50a06c4be8d0e1933812f4d53150acc57abb473",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w044",
+      "path": "/packs/v2/audio/voice-w044.mp3",
+      "sha256": "fe52cc03e3b4d05f9dd86d90d07de1b5b0ba8086225c4f26cf0214bcaff5eb7d",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w045",
+      "path": "/packs/v2/audio/voice-w045.mp3",
+      "sha256": "88c83f858e830567dd64c18b7bf9981589348613ccb6d0c627b804ee50116b52",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w046",
+      "path": "/packs/v2/audio/voice-w046.mp3",
+      "sha256": "4143f7b37bae031a6902031e4c82b728bb9990b4854235b016d2e8fc4a1adadb",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w047",
+      "path": "/packs/v2/audio/voice-w047.mp3",
+      "sha256": "c3d08830358ac9556eb98e0b384a17b306c324870de59bce82b18be941b92709",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w048",
+      "path": "/packs/v2/audio/voice-w048.mp3",
+      "sha256": "9b891188df59ac84ab1289761603c0a1162f574c18c5f73664d00e6aff5412ec",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w049",
+      "path": "/packs/v2/audio/voice-w049.mp3",
+      "sha256": "83f88e5eac425cf65953711f6a4f2bffabda23cebdeb40ddd8adc117c56d3646",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
+    },
+    {
+      "id": "audio-word-w050",
+      "path": "/packs/v2/audio/voice-w050.mp3",
+      "sha256": "4ec939e642359f97b4d4828df4491505075efa395459cc848345371e9a2eb2a4",
+      "bytes": 2890,
+      "mime": "audio/mpeg",
+      "provenanceId": "synthetic-w05-v2"
     }
   ]
 }

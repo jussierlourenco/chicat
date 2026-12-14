@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/** Validate all content pack fixtures (v1 and v2) for W02 offline/update verification */
+/** Validate pack manifests (SHA-256, sizes, provenance) AND T-CONT01/T-ART01 MVP catalog coverage */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const publicDir = path.resolve(process.cwd(), 'public');
+const rootDir = process.cwd();
+const publicDir = path.join(rootDir, 'public');
 const packsDir = path.join(publicDir, 'packs');
 
 if (!fs.existsSync(packsDir)) {
@@ -74,9 +75,23 @@ for (const packName of packDirs) {
   }
 }
 
+// Verify T-CONT01 structural catalog markers in src/content/mvpCatalog.ts
+const catalogPath = path.join(rootDir, 'src', 'content', 'mvpCatalog.ts');
+if (!fs.existsSync(catalogPath)) {
+  errors.push('Missing src/content/mvpCatalog.ts');
+} else {
+  const catalogSrc = fs.readFileSync(catalogPath, 'utf8');
+  const wordIds = new Set([...catalogSrc.matchAll(/\['(W\d{3})'/g)].map((m) => m[1]));
+  const missionIds = new Set([...catalogSrc.matchAll(/id:\s*'(M\d{2})'/g)].map((m) => m[1]));
+  const stepIds = new Set([...catalogSrc.matchAll(/id:\s*'(m\d{2}-step-\d)'/g)].map((m) => m[1]));
+  if (wordIds.size !== 50) errors.push(`Expected 50 unique words in mvpCatalog.ts, got ${wordIds.size}`);
+  if (missionIds.size !== 20) errors.push(`Expected 20 unique missions in mvpCatalog.ts, got ${missionIds.size}`);
+  if (stepIds.size !== 60) errors.push(`Expected 60 mission steps in mvpCatalog.ts, got ${stepIds.size}`);
+}
+
 if (errors.length > 0) {
   console.error('Content validation failed:\n' + errors.join('\n'));
   process.exit(1);
 }
 
-console.log(`validate:content passed (${packDirs.length} packs, ${checkedAssets} assets SHA-256 verified)`);
+console.log(`validate:content passed (${packDirs.length} packs, ${checkedAssets} assets SHA-256 verified, 50 words / 20 missions / 60 steps verified)`);

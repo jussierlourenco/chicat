@@ -4,8 +4,20 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AppApplicationService, type AppBootState } from '@/application/appService';
 import type { AudioMetrics } from '@/adapters/audio';
-import { KitchenStage } from '@/components/KitchenStage';
-import { M09_MISSION, selectOptionsForCount } from '@/content/m09Slice';
+import { HouseStage } from '@/components/HouseStage';
+import {
+  MISSION_BY_ID,
+  MVP_MISSIONS,
+  MVP_SCENES,
+  selectOptionsForCount,
+  type ReviewTemplate,
+  type SceneId,
+} from '@/content/mvpCatalog';
+import {
+  buildShuffledTokenPool,
+  getMechanicBehavior,
+  isOrderedSequenceCorrect,
+} from '@/game/mechanics/mechanicMeta';
 import {
   DEFAULT_DIAGNOSTIC_ITEMS,
   evaluateDiagnosticResults,
@@ -14,9 +26,12 @@ import {
 } from '@/domain/diagnostic/diagnostic';
 import { buildSessionPlan } from '@/domain/learning/engine';
 
-export default function PlayM09Page() {
+export default function PlayHousePage() {
   const [service] = useState(() => new AppApplicationService());
   const [boot, setBoot] = useState<AppBootState | null>(null);
+  const [completedMissions, setCompletedMissions] = useState<string[]>([]);
+  const [dueReviews, setDueReviews] = useState<Array<{ template: ReviewTemplate }>>([]);
+  const [selectedRoom, setSelectedRoom] = useState<SceneId>('S03');
   const [audio, setAudio] = useState<AudioMetrics>({
     unlocked: false,
     muted: false,
@@ -26,12 +41,15 @@ export default function PlayM09Page() {
     blockedBeforeGesture: 0,
     duplicatePrevented: 0,
   });
-  const [statusMsg, setStatusMsg] = useState<string>('Pronta para brincar na cozinha com a gatinha!');
+  const [statusMsg, setStatusMsg] = useState<string>('Explore os cômodos da casa ou comece uma missão!');
   const [consecutiveErrors, setConsecutiveErrors] = useState(0);
   const [usedHint, setUsedHint] = useState(false);
   const [happySignal, setHappySignal] = useState(0);
   const [lastRewardText, setLastRewardText] = useState<string | null>(null);
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+
+  // G04 Put in Order sequential block selection
+  const [orderedSelection, setOrderedSelection] = useState<number[]>([]);
 
   // Optional 10-item diagnostic mode
   const [diagnosticMode, setDiagnosticMode] = useState(false);
@@ -39,9 +57,19 @@ export default function PlayM09Page() {
   const [diagResponses, setDiagResponses] = useState<DiagnosticResponse[]>([]);
   const [diagSummary, setDiagSummary] = useState<string | null>(null);
 
+  // Review session mode (distinct contexts)
+  const [reviewMode, setReviewMode] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState(0);
+
   const reloadBoot = useCallback(async () => {
-    const snap = await service.bootstrap();
+    const [snap, doneIds, due] = await Promise.all([
+      service.bootstrap(),
+      service.getCompletedMissionIds(),
+      service.getDueReviewTemplates(),
+    ]);
     setBoot(snap);
+    setCompletedMissions(doneIds);
+    setDueReviews(due.map((d) => ({ template: d.template })));
     setAudio(service.audio.getMetrics());
   }, [service]);
 
@@ -53,8 +81,14 @@ export default function PlayM09Page() {
 
     let visibleSince: number | null = !document.hidden ? performance.now() : null;
 
-    service.bootstrap().then((state) => {
+    Promise.all([
+      service.bootstrap(),
+      service.getCompletedMissionIds(),
+      service.getDueReviewTemplates(),
+    ]).then(([state, doneIds, due]) => {
       setBoot(state);
+      setCompletedMissions(doneIds);
+      setDueReviews(due.map((d) => ({ template: d.template })));
       setSystemReducedMotion(Boolean(mediaQuery?.matches));
       setAudio(service.audio.getMetrics());
     });
@@ -89,7 +123,7 @@ export default function PlayM09Page() {
 
   if (!boot) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <p className="font-semibold">Carregando aventura...</p>
       </main>
     );
@@ -111,16 +145,27 @@ export default function PlayM09Page() {
 
   const profileLevel = boot.profile.level;
   const run = boot.activeRun;
-  const packVersion = boot.pack.activeVersion ?? 'v1';
-  const currentStep = M09_MISSION.steps[Math.min(run?.stepIndex ?? 0, M09_MISSION.steps.length - 1)];
+  const activeMission = (run ? MISSION_BY_ID.get(run.missionId) : undefined) ?? MISSION_BY_ID.get('M09')!;
+  const currentStep = activeMission.steps[Math.min(run?.stepIndex ?? 0, activeMission.steps.length - 1)];
+  const mechanic = getMechanicBehavior(activeMission.mechanic);
   const scaffolding = resolveStepScaffolding(profileLevel, consecutiveErrors);
   const visibleOptions = selectOptionsForCount(currentStep, scaffolding.optionCount);
+  const packVersion = boot.pack.activeVersion ?? 'v1';
   const reducedMotion = Boolean(boot.settings?.reducedMotion || systemReducedMotion);
   const supportMode = boot.settings?.support ?? 'auto';
   const showPtCue = supportMode === 'pt' || (supportMode === 'auto' && (usedHint || consecutiveErrors >= 1));
-  const sessionPlan = buildSessionPlan(boot.settings?.sessionMinutes ?? 20, 0);
+  const sessionPlan = buildSessionPlan(boot.settings?.sessionMinutes ?? 20, dueReviews.length);
   const activeMinutes = Math.floor((boot.activeSession?.activeMs ?? 0) / 60_000);
   const breakNudgeVisible = activeMinutes >= sessionPlan.breakSuggestionMinutes;
+
+  const activeSceneId: SceneId = run ? activeMission.sceneId : selectedRoom;
+  const stageBannerText = run
+    ? currentStep.instructionEn
+    : `${MVP_SCENES.find((s) => s.id === selectedRoom)?.titleEn ?? 'My Home'} — Choose a mission!`;
+
+  const shuffledOrderPool = currentStep.orderedTokens
+    ? buildShuffledTokenPool(currentStep.orderedTokens, currentStep.stepNumber)
+    : [];
 
   const playStepAudio = async (isReplay = false) => {
     await service.audio.unlockByGesture();
@@ -145,18 +190,23 @@ export default function PlayM09Page() {
     setStatusMsg(next ? 'Som silenciado.' : 'Som ativado.');
   };
 
-  const handleStart = async () => {
+  const handleStartMission = async (missionId: string) => {
+    const mission = MISSION_BY_ID.get(missionId) ?? MISSION_BY_ID.get('M09')!;
     await service.audio.unlockByGesture();
+    setSelectedRoom(mission.sceneId);
     setConsecutiveErrors(0);
     setUsedHint(false);
+    setOrderedSelection([]);
     setLastRewardText(null);
-    await service.startSampleShellRun(M09_MISSION.id);
+    setDiagnosticMode(false);
+    setReviewMode(false);
+    await service.startSampleShellRun(mission.id);
     await reloadBoot();
-    await service.audio.play(`/packs/${packVersion}/${M09_MISSION.steps[0].audioRelPath}`, {
+    await service.audio.play(`/packs/${packVersion}/${mission.steps[0].audioRelPath}`, {
       volume: boot.settings?.voiceVolume ?? 0.9,
     });
     setAudio(service.audio.getMetrics());
-    setStatusMsg(`Missão iniciada: ${M09_MISSION.titleEn}`);
+    setStatusMsg(`Missão iniciada: ${mission.titleEn}`);
   };
 
   const handleOption = async (optionId: string) => {
@@ -166,7 +216,6 @@ export default function PlayM09Page() {
     const isFirstTry = consecutiveErrors === 0 && !usedHint;
     const assistance = scaffolding.revealAnswer ? 'reveal' : usedHint || consecutiveErrors >= 2 ? 'hint' : 'none';
 
-    // Commit atomically to IDB BEFORE visual celebration feedback (03-APP-FLOW.md)
     const outcome = await service.submitMissionStep({
       selectedOptionId: optionId,
       correct: isCorrect,
@@ -182,17 +231,18 @@ export default function PlayM09Page() {
     if (isCorrect) {
       setConsecutiveErrors(0);
       setUsedHint(false);
+      setOrderedSelection([]);
       setHappySignal((s) => s + 1);
       await service.audio.play(`/packs/${packVersion}/audio/sfx-happy.mp3`, {
         volume: boot.settings?.sfxVolume ?? 0.8,
       });
 
       if (outcome.status === 'committed' && outcome.run.status === 'completed') {
-        const rewardId = outcome.reward?.rewardId ?? M09_MISSION.rewardId;
-        setLastRewardText(M09_MISSION.rewardLabelPt);
+        const rewardId = outcome.reward?.rewardId ?? activeMission.rewardId;
+        setLastRewardText(activeMission.rewardLabelPt);
         setStatusMsg(`Missão concluída! Recompensa única registrada: ${rewardId}.`);
       } else {
-        setStatusMsg(`Muito bem! Checkpoint salvo no passo ${outcome.run.stepIndex}/3.`);
+        setStatusMsg(`Muito bem! Checkpoint salvo no passo ${outcome.run.stepIndex}/${activeMission.steps.length}.`);
       }
       await reloadBoot();
       return;
@@ -208,9 +258,16 @@ export default function PlayM09Page() {
     await reloadBoot();
   };
 
-  const handleHotspotTap = async (target: 'kitten' | 'water-bowl' | 'table') => {
+  const handleConfirmOrder = async () => {
+    if (!currentStep.orderedTokens) return;
+    const pickedTokens = orderedSelection.map((idx) => shuffledOrderPool[idx]);
+    const ok = isOrderedSequenceCorrect(pickedTokens, currentStep.orderedTokens);
+    await handleOption(ok ? currentStep.correctOptionId : pickedTokens.join(' ') || 'empty');
+  };
+
+  const handleHotspotTap = async (target: 'kitten' | 'water-bowl' | 'table' | 'window') => {
     await service.audio.unlockByGesture();
-    if (!run || run.status !== 'active') {
+    if (!run || run.status !== 'active' || mechanic.usesSequenceBlocks) {
       setHappySignal((s) => s + 1);
       setStatusMsg('A gatinha gostou do carinho!');
       return;
@@ -220,7 +277,7 @@ export default function PlayM09Page() {
       await handleOption(matching.id);
     } else {
       setHappySignal((s) => s + 1);
-      setStatusMsg('Explore os objetos e escolha a palavra abaixo!');
+      setStatusMsg('Explore os objetos e escolha abaixo!');
     }
   };
 
@@ -265,8 +322,10 @@ export default function PlayM09Page() {
     }
   };
 
+  const roomMissions = MVP_MISSIONS.filter((m) => m.sceneId === selectedRoom);
+
   return (
-    <main className="mx-auto max-w-5xl px-4 py-4 flex flex-col gap-4">
+    <main className="mx-auto max-w-6xl px-4 py-4 flex flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#D7EAF4] px-4 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <Link
@@ -278,8 +337,14 @@ export default function PlayM09Page() {
             Home
           </Link>
           <div>
-            <h1 className="text-lg sm:text-xl font-bold">{M09_MISSION.titleEn}</h1>
-            <p className="text-xs text-[#3C3433]/80">{M09_MISSION.titlePt} · Nível {boot.profile.level}</p>
+            <h1 className="text-lg sm:text-xl font-bold">
+              {run ? `${activeMission.id} — ${activeMission.titleEn}` : 'My Home — Mapa de Aventuras'}
+            </h1>
+            <p className="text-xs text-[#3C3433]/80">
+              {run
+                ? `${activeMission.titlePt} · Mecânica ${activeMission.mechanic} (${mechanic.titlePt}) · Nível ${profileLevel}`
+                : `${completedMissions.length}/20 missões concluídas · Nível ${profileLevel}`}
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -304,13 +369,14 @@ export default function PlayM09Page() {
             data-testid="btn-toggle-diagnostic"
             onClick={() => {
               setDiagnosticMode((d) => !d);
+              setReviewMode(false);
               setDiagIndex(0);
               setDiagResponses([]);
               setDiagSummary(null);
             }}
             className="min-h-[48px] rounded-xl bg-white px-4 py-2 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
           >
-            {diagnosticMode ? 'Voltar para M09' : 'Diagnóstico Lúdico'}
+            {diagnosticMode ? 'Voltar ao Mapa' : 'Diagnóstico Lúdico'}
           </button>
           <span data-testid="play-active-pack" className="rounded-full bg-[#FFF8EE] px-3 py-1.5 text-sm font-semibold">
             Pack ativo: {packVersion}
@@ -359,7 +425,7 @@ export default function PlayM09Page() {
                 onClick={() => setDiagnosticMode(false)}
                 className="min-h-[48px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold w-fit"
               >
-                Explorar M09 agora
+                Voltar ao mapa
               </button>
             </div>
           ) : (
@@ -384,14 +450,60 @@ export default function PlayM09Page() {
             </div>
           )}
         </section>
+      ) : reviewMode && dueReviews.length > 0 ? (
+        <section data-testid="review-panel" className="rounded-2xl bg-white/95 p-6 border border-[#3C3433]/15 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold">Revisão em novo contexto ({reviewIndex + 1}/{dueReviews.length})</h2>
+            <button
+              type="button"
+              onClick={() => setReviewMode(false)}
+              className="min-h-[44px] rounded-xl bg-[#D7EAF4] px-4 py-2 font-semibold"
+            >
+              Fechar revisão
+            </button>
+          </div>
+          {(() => {
+            const tpl = dueReviews[Math.min(reviewIndex, dueReviews.length - 1)].template;
+            return (
+              <div className="flex flex-col gap-3">
+                <p className="text-xl font-bold">{tpl.promptEn}</p>
+                <p className="text-sm text-[#3C3433]/80">{tpl.promptPt} (Contexto: {tpl.contextId})</p>
+                <div className="flex flex-wrap gap-3">
+                  {selectOptionsForCount(tpl, scaffolding.optionCount).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={async () => {
+                        await service.audio.unlockByGesture();
+                        const ok = opt.id === tpl.correctOptionId;
+                        setStatusMsg(ok ? `Ótima revisão de "${tpl.correctOptionId}"!` : `Tente "${tpl.correctOptionId}".`);
+                        if (ok) {
+                          if (reviewIndex + 1 >= dueReviews.length) {
+                            setReviewMode(false);
+                          } else {
+                            setReviewIndex((i) => i + 1);
+                          }
+                        }
+                      }}
+                      className="min-h-[52px] min-w-[100px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold"
+                    >
+                      {opt.labelEn}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <section className="lg:col-span-7 flex flex-col gap-3">
-            <KitchenStage
+            <HouseStage
               packVersion={packVersion}
+              sceneId={activeSceneId}
+              bannerText={stageBannerText}
               reducedMotion={reducedMotion}
               paused={run?.status === 'paused'}
-              stepIndex={run?.stepIndex ?? 0}
               happySignal={happySignal}
               onHotspotTap={handleHotspotTap}
             />
@@ -409,18 +521,70 @@ export default function PlayM09Page() {
             )}
 
             {!run ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-base">
-                  A gatinha está com sede na cozinha. Vamos ajudar juntas!
-                </p>
-                <button
-                  type="button"
-                  data-testid="btn-start-run"
-                  onClick={handleStart}
-                  className="min-h-[56px] rounded-2xl bg-[#895447] px-6 py-3 text-white text-lg font-bold w-fit focus-visible:outline-3 focus-visible:outline-[#245B91]"
-                >
-                  Começar M09
-                </button>
+              <div className="flex flex-col gap-4" data-testid="my-home-map">
+                <div className="flex flex-wrap gap-2">
+                  {MVP_SCENES.map((scene) => (
+                    <button
+                      key={scene.id}
+                      type="button"
+                      data-testid={`room-tab-${scene.id}`}
+                      onClick={() => setSelectedRoom(scene.id)}
+                      className={`min-h-[44px] rounded-xl px-3.5 py-2 text-sm font-bold focus-visible:outline-3 focus-visible:outline-[#245B91] ${
+                        selectedRoom === scene.id
+                          ? 'bg-[#895447] text-white'
+                          : 'bg-[#D7EAF4] text-[#3C3433]'
+                      }`}
+                    >
+                      {scene.titlePt}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  {roomMissions.map((m) => {
+                    const done = completedMissions.includes(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        data-testid={`btn-start-mission-${m.id}`}
+                        onClick={() => handleStartMission(m.id)}
+                        className="min-h-[52px] flex items-center justify-between rounded-xl border border-[#895447]/25 bg-[#FFF8EE] px-4 py-2.5 text-left font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                      >
+                        <span>
+                          {m.id} · {m.titleEn} <span className="text-xs opacity-75">({m.mechanic})</span>
+                        </span>
+                        <span className={`text-xs rounded-full px-2.5 py-1 ${done ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'}`}>
+                          {done ? 'Concluída' : 'Jogar'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1 border-t border-[#3C3433]/10">
+                  <button
+                    type="button"
+                    data-testid="btn-start-run"
+                    onClick={() => handleStartMission('M09')}
+                    className="min-h-[52px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                  >
+                    Começar M09 (Água para a gatinha)
+                  </button>
+                  {dueReviews.length > 0 && (
+                    <button
+                      type="button"
+                      data-testid="btn-start-review"
+                      onClick={() => {
+                        setReviewMode(true);
+                        setReviewIndex(0);
+                      }}
+                      className="min-h-[52px] rounded-xl bg-[#D5E9D4] px-4 py-3 font-bold"
+                    >
+                      Revisar ({dueReviews.length})
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
@@ -429,9 +593,15 @@ export default function PlayM09Page() {
                     {currentStep.instructionEn}
                   </p>
                   <span className="text-sm font-semibold" data-testid="play-run-state">
-                    Passo {run.stepIndex}/3 · Status: {run.status} · Pack: {run.packVersion}
+                    Passo {run.stepIndex}/{activeMission.steps.length} · Status: {run.status} · Pack: {run.packVersion}
                   </span>
                 </div>
+
+                {mechanic.usesStoryCard && currentStep.storyCaptionEn && (
+                  <p data-testid="story-frame-caption" className="rounded-xl bg-[#FFF8EE] border border-[#895447]/20 px-4 py-3 text-base italic">
+                    “{currentStep.storyCaptionEn}”
+                  </p>
+                )}
 
                 {showPtCue && (
                   <p data-testid="play-pt-cue" className="text-sm rounded-lg bg-[#D7EAF4]/60 px-3 py-2 font-medium">
@@ -466,6 +636,50 @@ export default function PlayM09Page() {
                       >
                         Sair para Home
                       </Link>
+                    </div>
+                  </div>
+                ) : mechanic.usesSequenceBlocks && currentStep.orderedTokens ? (
+                  <div data-testid="g04-sequence-builder" className="flex flex-col gap-3">
+                    <div className="rounded-xl bg-[#FFF8EE] border border-[#3C3433]/20 px-4 py-3 min-h-[52px] font-bold">
+                      Frase:{' '}
+                      {orderedSelection.length > 0
+                        ? orderedSelection.map((i) => shuffledOrderPool[i]).join(' ')
+                        : '(toque nos blocos abaixo na ordem)'}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {shuffledOrderPool.map((tok, idx) => {
+                        const used = orderedSelection.includes(idx);
+                        return (
+                          <button
+                            key={`${tok}-${idx}`}
+                            type="button"
+                            data-testid={`play-seq-block-${tok}`}
+                            disabled={used}
+                            onClick={() => setOrderedSelection((prev) => [...prev, idx])}
+                            className="min-h-[52px] min-w-[88px] rounded-xl bg-[#D7EAF4] px-4 py-2 font-bold text-[#3C3433] disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                          >
+                            {tok}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        data-testid="btn-seq-undo"
+                        onClick={() => setOrderedSelection((prev) => prev.slice(0, -1))}
+                        className="min-h-[48px] rounded-xl bg-[#F6D6C8] px-4 py-2 font-semibold"
+                      >
+                        Desfazer
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="btn-seq-confirm"
+                        onClick={handleConfirmOrder}
+                        className="min-h-[48px] rounded-xl bg-[#895447] px-5 py-2 text-white font-bold"
+                      >
+                        Confirmar ordem
+                      </button>
                     </div>
                   </div>
                 ) : (

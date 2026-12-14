@@ -2,36 +2,37 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type * as Phaser from 'phaser';
-import type { M09Scene } from '@/game/M09Scene';
+import type { HouseScene, HouseSceneKey } from '@/game/HouseScene';
 
-interface KitchenStageProps {
+interface HouseStageProps {
   packVersion: string;
+  sceneId: HouseSceneKey;
+  bannerText: string;
   reducedMotion: boolean;
   paused: boolean;
-  stepIndex: number;
   happySignal: number;
-  onHotspotTap: (target: 'kitten' | 'water-bowl' | 'table') => void;
+  onHotspotTap: (target: 'kitten' | 'water-bowl' | 'table' | 'window') => void;
 }
 
-export function KitchenStage({
+export function HouseStage({
   packVersion,
+  sceneId,
+  bannerText,
   reducedMotion,
   paused,
-  stepIndex,
   happySignal,
   onHotspotTap,
-}: KitchenStageProps) {
+}: HouseStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const sceneRef = useRef<M09Scene | null>(null);
+  const sceneRef = useRef<HouseScene | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
-  const bridgeRef = useRef({ packVersion, reducedMotion, stepIndex, onHotspotTap });
+  const bridgeRef = useRef({ packVersion, sceneId, bannerText, reducedMotion, onHotspotTap });
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
-    bridgeRef.current = { packVersion, reducedMotion, stepIndex, onHotspotTap };
-    sceneRef.current?.setReducedMotion(reducedMotion);
-    sceneRef.current?.syncStepVisual(stepIndex);
-  }, [packVersion, reducedMotion, stepIndex, onHotspotTap]);
+    bridgeRef.current = { packVersion, sceneId, bannerText, reducedMotion, onHotspotTap };
+    sceneRef.current?.syncView(sceneId, bannerText, reducedMotion);
+  }, [packVersion, sceneId, bannerText, reducedMotion, onHotspotTap]);
 
   useEffect(() => {
     if (happySignal > 0) {
@@ -57,16 +58,17 @@ export function KitchenStage({
     async function bootPhaser() {
       const container = containerRef.current;
       if (!container) return;
-      const [PhaserLib, { M09Scene: M09SceneClass }] = await Promise.all([
+      const [PhaserLib, { HouseScene: HouseSceneClass }] = await Promise.all([
         import('phaser'),
-        import('@/game/M09Scene'),
+        import('@/game/HouseScene'),
       ]);
       if (!mounted || !containerRef.current) return;
 
-      const scene = new M09SceneClass({
+      const scene = new HouseSceneClass({
         packVersion: bridgeRef.current.packVersion,
+        sceneId: bridgeRef.current.sceneId,
+        bannerText: bridgeRef.current.bannerText,
         reducedMotion: bridgeRef.current.reducedMotion,
-        stepIndex: bridgeRef.current.stepIndex,
         onHotspotTap: (target) => bridgeRef.current.onHotspotTap(target),
       });
       sceneRef.current = scene;
@@ -129,7 +131,7 @@ export function KitchenStage({
         ref={containerRef}
         data-testid="m09-phaser-stage"
         className="w-full h-full"
-        aria-label="Cozinha da missão M09 — Water for the kitten"
+        aria-label={`Cena ${sceneId} da aventura da gatinha`}
       />
       {contextLost && (
         <div
@@ -142,7 +144,7 @@ export function KitchenStage({
             onClick={() => window.location.reload()}
             className="min-h-[48px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold"
           >
-            Recarregar cozinha
+            Recarregar cena
           </button>
         </div>
       )}

@@ -7,8 +7,13 @@ import {
   verifyPackIntegrity,
 } from '@/adapters/packCache';
 import { exportBackupEnvelope, importBackupValidated, parseAndValidateBackup } from '@/adapters/backup';
-import { M09_MISSION } from '@/content/m09Slice';
+import {
+  MISSION_BY_ID,
+  REVIEW_TEMPLATE_BY_WORD,
+  type ReviewTemplate,
+} from '@/content/mvpCatalog';
 import { toLocalCalendarDay } from '@/domain/learning/clock';
+import type { DueReviewCandidate } from '@/domain/learning/engine';
 import type {
   AssistanceKind,
   BackupPreview,
@@ -166,7 +171,8 @@ export class AppApplicationService {
       const run = await this.repo.getActiveRun(primary.profile.id);
       if (!run) return { status: 'conflict', reason: 'Nenhuma run ativa' };
 
-      const stepDef = M09_MISSION.steps[Math.min(run.stepIndex, M09_MISSION.steps.length - 1)];
+      const missionDef = MISSION_BY_ID.get(run.missionId) ?? MISSION_BY_ID.get('M09')!;
+      const stepDef = missionDef.steps[Math.min(run.stepIndex, missionDef.steps.length - 1)];
       const nowIso = new Date().toISOString();
       const localDay = toLocalCalendarDay(nowIso, primary.settings.timezone);
       return await this.repo.commitAttemptAtomic({
@@ -183,8 +189,8 @@ export class AppApplicationService {
         activeMs: params.activeMs ?? 1200,
         localDay,
         nowIso,
-        totalSteps: M09_MISSION.steps.length,
-        rewardId: M09_MISSION.rewardId,
+        totalSteps: missionDef.steps.length,
+        rewardId: missionDef.rewardId,
       });
     } finally {
       this.inFlightAttempt = false;
@@ -198,6 +204,27 @@ export class AppApplicationService {
       assistance: 'none',
       firstAttempt: true,
     });
+  }
+
+  async getCompletedMissionIds(): Promise<string[]> {
+    const snap = await this.repo.readExportSnapshot();
+    if (!snap) return [];
+    return snap.completions.map((c) => c.missionId);
+  }
+
+  async getDueReviewTemplates(): Promise<Array<{ due: DueReviewCandidate; template: ReviewTemplate }>> {
+    const primary = await this.repo.getPrimaryProfile();
+    if (!primary) return [];
+    const today = toLocalCalendarDay(new Date().toISOString(), primary.settings.timezone);
+    const due = await this.repo.listDue(primary.profile.id, today, 8);
+    const items: Array<{ due: DueReviewCandidate; template: ReviewTemplate }> = [];
+    for (const d of due) {
+      const template = REVIEW_TEMPLATE_BY_WORD.get(d.wordId);
+      if (template) {
+        items.push({ due: d, template });
+      }
+    }
+    return items;
   }
 
   async applyDiagnosticLevel(level: LearnerLevel): Promise<void> {
