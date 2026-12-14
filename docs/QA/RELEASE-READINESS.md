@@ -56,7 +56,7 @@ Medições coletadas em `tests/e2e/w07-release-qa.spec.ts` servindo `out/` local
 2. **Rollback de schema/dados IndexedDB**: migrações mantêm compatibilidade aditiva em `src/adapters/idb.ts`; antes de qualquer alteração/reset, o adulto exporta backup JSON validado por SHA-256 em `/parents/backup/` e restaura atomicamente em dispositivo limpo com novo PIN (`T-DATA02`, `T-DATA03`), validado ponta a ponta em `w07-release-qa.spec.ts` #3.
 3. **Rollback de código**: revert seletivo de commits no branch `main` sem nunca usar `git reset --hard` nem apagar dados locais sem dupla confirmação.
 
-## 6. Pré-requisitos obrigatórios antes de abrir `W08` (Piloto Familiar)
-1. Informar modelo do iPad e versão do iPadOS (`D01`) e executar o checklist manual em aparelho físico (`T-IPAD01..03`, `T-PERF01`, VoiceOver, modo avião).
-2. Confirmar decisão humana de publicação privada (`D05`: URL/host e controle de acesso mantendo custo `R$ 0`).
-3. Confirmar aceitação dos assets/áudio provisórios para piloto ou fornecer pacote final licenciado (`D03`, `D06`) e observação inicial da criança (`D02`).
+## 6. Pré-requisitos e status após confirmação do responsável (2026-12-14)
+1. **`D01` (parcialmente registrado)**: iPad do responsável **9ª geração (iPadOS `26.6.1`)** e iPad da criança **10ª geração** (versão exata do iPadOS da criança a confirmar no aparelho). Falta executar o checklist manual presencial ([W08-PILOT-GUIDE.md](../pilot/W08-PILOT-GUIDE.md)) para `T-IPAD01..03`, `T-OFF01`, `T-DATA02` e `T-PERF01`.
+2. **`D05` (decidido)**: publicação privada a custo `R$ 0` via hospedagem estática gratuita com **HTTPS** (Vercel Hobby ou Cloudflare Pages), obrigatória no iPadOS Safari para `Service Worker` e `crypto.subtle` (PIN/SHA-256). Como `vercel`/`wrangler` não estão autenticados localmente, o responsável conecta o repositório conforme o guia `W08`.
+3. **`D03` / `D06` / `W08` (autorizado para piloto)**: uso do mascote e áudios sintéticos provisórios autorizado para o piloto familiar `W08`, mantendo `D02` (observação lúdica inicial) e eventual pacote final para registro durante/após o piloto.
