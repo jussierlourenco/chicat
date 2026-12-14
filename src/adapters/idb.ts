@@ -623,6 +623,25 @@ export class AppIdbRepository {
     }
   }
 
+  async toggleRewardEquipped(profileId: string, rewardId: string): Promise<RewardRecord | null> {
+    const db = await this.openCurrent();
+    try {
+      const tx = db.transaction(IDB_STORES.rewards, 'readwrite');
+      const store = tx.objectStore(IDB_STORES.rewards);
+      const existing = (await reqPromise(store.get([profileId, rewardId]))) as RewardRecord | undefined;
+      if (!existing) {
+        tx.abort();
+        return null;
+      }
+      const updated: RewardRecord = { ...existing, equipped: !existing.equipped };
+      store.put(updated);
+      await txDone(tx);
+      return updated;
+    } finally {
+      db.close();
+    }
+  }
+
   async simulateAbortedTransaction(runId: string, itemId: string): Promise<boolean> {
     const db = await this.openCurrent();
     try {

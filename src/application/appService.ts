@@ -13,6 +13,10 @@ import {
   type ReviewTemplate,
 } from '@/content/mvpCatalog';
 import { toLocalCalendarDay } from '@/domain/learning/clock';
+import {
+  computeParentDashboardMetrics,
+  type ParentDashboardMetrics,
+} from '@/domain/learning/dashboard';
 import type { DueReviewCandidate } from '@/domain/learning/engine';
 import type {
   AssistanceKind,
@@ -225,6 +229,26 @@ export class AppApplicationService {
       }
     }
     return items;
+  }
+
+  async getDashboardMetrics(): Promise<ParentDashboardMetrics | null> {
+    const snap = await this.repo.readExportSnapshot();
+    if (!snap) return null;
+    const today = toLocalCalendarDay(new Date().toISOString(), snap.settings.timezone);
+    return computeParentDashboardMetrics({
+      sessions: snap.sessions,
+      attempts: snap.attempts,
+      mastery: snap.mastery,
+      completions: snap.completions,
+      rewards: snap.rewards,
+      today,
+    });
+  }
+
+  async toggleRewardEquipped(rewardId: string) {
+    const primary = await this.repo.getPrimaryProfile();
+    if (!primary) return null;
+    return this.repo.toggleRewardEquipped(primary.profile.id, rewardId);
   }
 
   async applyDiagnosticLevel(level: LearnerLevel): Promise<void> {

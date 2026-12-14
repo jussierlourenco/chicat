@@ -10,11 +10,11 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | FR-005 | W03 | src/domain/diagnostic/diagnostic.ts, src/app/play/page.tsx | T-GAME02 | EV-W03-001 + EV-W04-001 (diagnóstico 10 itens unitário + UI E2E WebKit PASS) | feito |
 | FR-006 | W01 W04 W05 | src/adapters/audio.ts, public/packs/v1/audio/ | T-IPAD03 T-OFF01 | EV-W04-001 + EV-W05-001 (50 áudios sintéticos + replay/mute WebKit PASS; locução final D06 e iPad físico pendentes) | parcial |
 | FR-007 | W03 | src/domain/learning/engine.ts, src/domain/learning/clock.ts, src/adapters/idb.ts | T-LE01..06 T-DATA01 | EV-W03-001 (T-LE01..06 + IDB mastery/listDue PASS) | feito |
-| FR-008 | W04 W06 | src/adapters/idb.ts, src/app/collection/page.tsx | T-GAME01 T-DATA01 | EV-W04-001 + EV-W05-001 (20 figurinhas únicas ganhas em E2E; decoração W06 pendente) | parcial |
+| FR-008 | W04 W06 | src/adapters/idb.ts, src/app/collection/page.tsx | T-GAME01 T-DATA01 | EV-W04-001 + EV-W05-001 + EV-W06-001 (20 figurinhas únicas + decoração persistida PASS) | feito |
 | FR-009 | W01 W02 W04 | src/application/appService.ts, src/adapters/idb.ts, src/app/play/page.tsx | T-DATA01 T-UPD01 | EV-W02-001 + EV-W04-001 (checkpoint/pause/retomada offline em M09 PASS; iPad físico pendente) | feito |
-| FR-010 | W06 | app/parents | T-PARENT01 T-SEC01 | pendente | não iniciado |
-| FR-011 | W02 W06 | src/app/parents/settings/page.tsx, src/adapters/idb.ts | T-UI01 T-GAME03 | EV-W02-001 (persistência e UI adultos PASS; integração gameplay W06 pendente) | parcial |
-| FR-012 | W02 W06 | src/adapters/backup.ts, src/app/parents/backup/page.tsx | T-DATA02 T-DATA03 T-SEC02 | EV-W02-001 (export/import/checksum/exclusão dupla PASS; revisão final W06 pendente) | parcial |
+| FR-010 | W06 | src/domain/learning/dashboard.ts, src/app/parents/page.tsx | T-PARENT01 T-SEC01 | EV-W06-001 (painel vazio vs populado, métricas de eventos e tempo ativo PASS) | feito |
+| FR-011 | W02 W06 | src/app/parents/settings/page.tsx, src/app/play/page.tsx, src/adapters/idb.ts | T-UI01 T-GAME03 | EV-W02-001 + EV-W06-001 (som, pistas, duração, reducedMotion persistidos e aplicados PASS) | feito |
+| FR-012 | W02 W06 | src/adapters/backup.ts, src/app/parents/backup/page.tsx | T-DATA02 T-DATA03 T-SEC02 | EV-W02-001 + EV-W06-001 (export/import/checksum/exclusão dupla e recuperação PASS) | feito |
 | FR-013 | W01 W02 W07 | public/sw.js, src/adapters/packCache.ts | T-OFF01..03 T-UPD01 | EV-W02-001 + EV-W05-001 (packs v1/v2 com 124 assets verificados; W07 offline completo pendente) | parcial |
 | FR-014 | W09 | futuro | a definir após CR | pendente | não iniciado |
 | FR-015 | W09 | futuro | RLS/sync a definir | pendente | não iniciado |
@@ -26,7 +26,7 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | BR-005 | W02 W07 | scripts/check-arch.mjs, src/app/ | T-SEC03 | EV-W02-001 (T-SEC03 same-origin e zero PII PASS; auditoria final W07 pendente) | parcial |
 | BR-006 | W05 W07 | scripts/validate-content.mjs, src/content/mvpCatalog.ts | T-CONT01 T-ART01 | EV-W05-001 (T-CONT01/T-ART01 sintéticos SHA-256 PASS; revisão humana D03/D06 W07 pendente) | parcial |
 | BR-007 | W02 W03 | src/app/play/page.tsx, src/app/parents/settings/page.tsx, src/domain/diagnostic/diagnostic.ts | T-GAME02 T-IPAD03 | EV-W02-001 + EV-W03-001 (pausa background + ajuste nível sem apagar histórico PASS) | feito |
-| BR-008 | W06 | parents (PIN em src/adapters/pinCrypto.ts) | T-SEC01 T-DATA02 | EV-W02-001 (gate PIN/cooldown/backup PASS; painel W06 pendente) | parcial |
+| BR-008 | W06 | src/adapters/pinCrypto.ts, src/components/PinGatePanel.tsx, src/app/parents/ | T-SEC01 T-DATA02 | EV-W02-001 + EV-W06-001 (gate PIN, cooldown 30s após 5 erros, expiração e exclusão dupla PASS) | feito |
 | BR-009 | W04 W05 | src/app/play/page.tsx, src/game/mechanics/mechanicMeta.ts | T-UI01 T-GAME02 | EV-W05-001 (5 mecânicas sem cronômetro/teclado/fala obrigatória PASS) | feito |
 | NFR-001 | W01 W07 | PWA (src/, poc/) | T-IPAD01..03 | EV-W01-001 + EV-W02-001 (WebKit iPad emulado PASS; iPad físico pendente) | parcial |
 | NFR-002 | W01 W07 | runtime (POC: poc/src/game/PocScene.ts) | T-PERF01 | EV-W01-001 (WebKit: 352.5ms/258.0ms/125ms/66fps; iPad físico pendente) | parcial |
