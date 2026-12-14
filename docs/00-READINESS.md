@@ -24,7 +24,7 @@ Estado: **planejamento aprovado em princípio pelo responsável; implementação
 - [x] Critérios de aceite e plano de testes definidos
 - [x] Impactos dados/segurança/compatibilidade avaliados no papel
 - [x] Rollback e proibições definidos
-- [ ] Dependências, baseline e POC reais verificados (`pnpm` + Git inicializados e POC `W01` validada em Playwright WebKit/Chromium em `EV-W01-001`; falta verificação em iPad físico `D01`)
-- [ ] Aprovação humana de produto/arte/arquitetura (`ADR-001..006`, `D03` provisória, `D04`, `D05` aprovados em 2026-12-14; pendentes `D01`, `D02`, `D06`, arte final e autorização de `W02`)
+- [x] Dependências, baseline e suíte automatizada verificados (`pnpm` + Git inicializados, `EV-W01-001`..`EV-W07-001` em Playwright WebKit/Chromium PASS; falta verificação em iPad físico `D01`)
+- [ ] Aprovação humana de produto/arte/arquitetura (`ADR-001..006`, `D03` provisória, `D04`, `D05` R$ 0 aprovados em 2026-12-14; pendentes `D01` iPad físico, `D02` nível da criança, `D03`/`D06` arte e locução finais, `D05` URL/deploy e abertura de `W08`)
 
-POCs prioritárias: POC-01 instalar e iniciar áudio por gesto; POC-02 cache completo e relançamento avião; POC-03 persistir resposta, fechar/reabrir, migrar sem perda; POC-04 escala/toque/reduced motion no iPad. W00 (`EV-DOC-003`), `W01` (`EV-W01-001`), `W02` (`EV-W02-001`), `W03` (`EV-W03-001`), `W04` (`EV-W04-001`), `W05` (`EV-W05-001`, `189fe8d`) e `W06` painel adulto e coleção (`EV-W06-001`, commit/push e avanço para `W07` autorizados).
+POCs prioritárias: POC-01 instalar e iniciar áudio por gesto; POC-02 cache completo e relançamento avião; POC-03 persistir resposta, fechar/reabrir, migrar sem perda; POC-04 escala/toque/reduced motion no iPad. Executadas janelas `W00` (`EV-DOC-003`), `W01` (`EV-W01-001`), `W02` (`EV-W02-001`), `W03` (`EV-W03-001`), `W04` (`EV-W04-001`), `W05` (`EV-W05-001`), `W06` (`EV-W06-001`, commit `2396f2e`) e `W07` qualificação automatizada (`EV-W07-001`, `RELEASE-READINESS.md` — estado `PARCIAL` aguardando iPad físico `D01` e decisões antes de `W08`).
