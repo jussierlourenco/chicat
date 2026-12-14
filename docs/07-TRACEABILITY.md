@@ -7,9 +7,9 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | FR-002 | W04 W05 | src/game/scenes | T-GAME01 T-UI01 | pendente | não iniciado |
 | FR-003 | W04 W05 | src/game/mission | T-GAME01 T-CONT01 | pendente | não iniciado |
 | FR-004 | W04 W05 | src/game/mechanics | T-GAME01 T-UI01 | pendente | não iniciado |
-| FR-005 | W03 | src/domain/diagnostic | T-GAME02 | pendente | não iniciado |
+| FR-005 | W03 | src/domain/diagnostic/diagnostic.ts | T-GAME02 | EV-W03-001 (diagnóstico 10 itens + andaime 1/2/3 erros unitário PASS; UI W04 pendente) | feito |
 | FR-006 | W01 W04 W05 | src/adapters/audio (POC: poc/src/adapters/audio.ts) | T-IPAD03 T-OFF01 | EV-W01-001 (POC áudio por gesto/mute/replay WebKit PASS; iPad físico pendente) | parcial |
-| FR-007 | W03 | src/domain/learning | T-LE01..06 T-DATA01 | pendente | não iniciado |
+| FR-007 | W03 | src/domain/learning/engine.ts, src/domain/learning/clock.ts, src/adapters/idb.ts | T-LE01..06 T-DATA01 | EV-W03-001 (T-LE01..06 + IDB mastery/listDue PASS) | feito |
 | FR-008 | W04 W06 | src/domain/rewards | T-GAME01 T-DATA01 | pendente | não iniciado |
 | FR-009 | W01 W02 W04 | src/application/appService.ts, src/adapters/idb.ts | T-DATA01 T-UPD01 | EV-W02-001 (checkpoint/pause/resume IDB PASS; gameplay W04 pendente) | parcial |
 | FR-010 | W06 | app/parents | T-PARENT01 T-SEC01 | pendente | não iniciado |
@@ -20,12 +20,12 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | FR-015 | W09 | futuro | RLS/sync a definir | pendente | não iniciado |
 | FR-016 | W09 | futuro | revisão de privacidade/POC | pendente | não iniciado |
 | BR-001 | W04 W05 W07 | gameplay | T-GAME03 T-CONT01 | pendente | não iniciado |
-| BR-002 | W03 W04 | sessão | T-GAME03 T-LE05 | pendente | não iniciado |
-| BR-003 | W03 | learning | T-LE01..06 | pendente | não iniciado |
-| BR-004 | W02 W04 | src/adapters/idb.ts | T-DATA01 T-GAME01 | EV-W02-001 (transação atômica e reward único em fixture PASS; W04 gameplay pendente) | parcial |
+| BR-002 | W03 W04 | src/domain/learning/engine.ts (buildSessionPlan) | T-GAME03 T-LE05 | EV-W03-001 (teto 3–5 novas, <=8 revisões, pausa 15/20 min unitário PASS; UI W04 pendente) | parcial |
+| BR-003 | W03 | src/domain/learning/engine.ts | T-LE01..06 | EV-W03-001 (domínio apenas 1ª tentativa sem pista; assistido=prática PASS) | feito |
+| BR-004 | W02 W04 | src/adapters/idb.ts | T-DATA01 T-GAME01 | EV-W02-001 + EV-W03-001 (transação atômica + mastery + reward único PASS; W04 gameplay pendente) | parcial |
 | BR-005 | W02 W07 | scripts/check-arch.mjs, src/app/ | T-SEC03 | EV-W02-001 (T-SEC03 same-origin e zero PII PASS; auditoria final W07 pendente) | parcial |
 | BR-006 | W05 W07 | pack | T-CONT01 T-ART01 | pendente | não iniciado |
-| BR-007 | W02 W03 | src/app/play/page.tsx, src/app/parents/settings/page.tsx | T-GAME02 T-IPAD03 | EV-W02-001 (pausa background + nível sem apagar histórico PASS; diagnóstico W03 pendente) | parcial |
+| BR-007 | W02 W03 | src/app/play/page.tsx, src/app/parents/settings/page.tsx, src/domain/diagnostic/diagnostic.ts | T-GAME02 T-IPAD03 | EV-W02-001 + EV-W03-001 (pausa background + ajuste nível sem apagar histórico PASS) | feito |
 | BR-008 | W06 | parents (PIN em src/adapters/pinCrypto.ts) | T-SEC01 T-DATA02 | EV-W02-001 (gate PIN/cooldown/backup PASS; painel W06 pendente) | parcial |
 | BR-009 | W04 W05 | mechanics | T-UI01 T-GAME02 | pendente | não iniciado |
 | NFR-001 | W01 W07 | PWA (src/, poc/) | T-IPAD01..03 | EV-W01-001 + EV-W02-001 (WebKit iPad emulado PASS; iPad físico pendente) | parcial |

@@ -24,6 +24,11 @@ import {
   validateProfile,
   validateSettingsBounds,
 } from '@/domain/validation';
+import {
+  applyAttemptToMastery,
+  selectDueReviews,
+  type DueReviewCandidate,
+} from '@/domain/learning/engine';
 
 export const DB_NAME = 'little-english';
 
@@ -447,6 +452,7 @@ export class AppIdbRepository {
     itemId: string;
     wordId: string;
     skill: SkillKind;
+    contextId?: string;
     ordinal: number;
     selectedOptionId: string;
     correct: boolean;
@@ -465,6 +471,7 @@ export class AppIdbRepository {
           IDB_STORES.runs,
           IDB_STORES.sessions,
           IDB_STORES.attempts,
+          IDB_STORES.mastery,
           IDB_STORES.completions,
           IDB_STORES.rewards,
         ],
@@ -472,6 +479,7 @@ export class AppIdbRepository {
       );
       const runsStore = tx.objectStore(IDB_STORES.runs);
       const attemptsStore = tx.objectStore(IDB_STORES.attempts);
+      const masteryStore = tx.objectStore(IDB_STORES.mastery);
       const completionsStore = tx.objectStore(IDB_STORES.completions);
       const rewardsStore = tx.objectStore(IDB_STORES.rewards);
 
@@ -528,8 +536,25 @@ export class AppIdbRepository {
         updatedAt: params.nowIso,
       };
 
+      const existingMastery = (await reqPromise(
+        masteryStore.get([run.profileId, params.wordId, params.skill])
+      )) as MasteryRecord | undefined;
+      const transition = applyAttemptToMastery(existingMastery, {
+        id: candidate.id,
+        profileId: candidate.profileId,
+        wordId: candidate.wordId,
+        skill: candidate.skill,
+        contextId: params.contextId ?? run.missionId,
+        correct: candidate.correct,
+        assistance: candidate.assistance,
+        firstAttempt: candidate.firstAttempt,
+        localDay: candidate.localDay,
+        occurredAt: candidate.occurredAt,
+      });
+
       attemptsStore.put(candidate);
       runsStore.put(updatedRun);
+      masteryStore.put(transition.mastery);
 
       let completion: CompletionRecord | undefined;
       let reward: RewardRecord | undefined;
@@ -570,6 +595,23 @@ export class AppIdbRepository {
 
       await txDone(tx);
       return { status: 'committed', attempt: candidate, run: updatedRun, completion, reward };
+    } finally {
+      db.close();
+    }
+  }
+
+  async listDue(
+    profileId: string,
+    localDay: string,
+    maxItems = 8,
+    availableContextsByWord?: ReadonlyMap<string, readonly string[]>
+  ): Promise<DueReviewCandidate[]> {
+    const db = await this.openCurrent();
+    try {
+      const tx = db.transaction(IDB_STORES.mastery, 'readonly');
+      const all = (await reqPromise(tx.objectStore(IDB_STORES.mastery).getAll())) as MasteryRecord[];
+      const forProfile = all.filter((m) => m.profileId === profileId);
+      return selectDueReviews(forProfile, localDay, maxItems, availableContextsByWord);
     } finally {
       db.close();
     }
