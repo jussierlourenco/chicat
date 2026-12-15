@@ -12,7 +12,7 @@ interface HouseStageProps {
   reducedMotion: boolean;
   paused: boolean;
   happySignal: number;
-  onHotspotTap: (target: 'kitten' | 'water-bowl' | 'table' | 'window') => void;
+  onHotspotTap: (target: string) => void;
 }
 
 export function HouseStage({

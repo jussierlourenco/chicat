@@ -37,3 +37,19 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | NFR-007 | W02 W07 | .github/workflows/ci.yml, package.json | T-CI01 | EV-W02-001 + EV-W07-001 (lint, lint:arch, typecheck, validate:content, 74 unit, build, 22 E2E PASS) | feito |
 | NFR-008 | W02 W07 | public/sw.js, src/adapters/packCache.ts, tests/e2e/w07-release-qa.spec.ts | T-UPD01 | EV-W02-001 + EV-W07-001 (v1→v2 staging/ativação na fronteira + rollback via backup PASS) | feito |
 | NFR-009 | W00 W07 | out/, operação | revisão orçamento e tráfego T-SEC03 | EV-DOC-003 + EV-W07-001 (D05 R$ 0 + 0 tráfego externo PASS; URL/host privado D05 pendente de deploy) | parcial |
+
+### Proposta CR-05 · 15/12/2026
+
+[Plano](CR-05-AVENTURAS.md) e [EV-CR05-001](evidence/EV-CR05-001.md). Documentação feita. Implementação não iniciada. FR-003/004/007/014 requerem revalidação parcial de T-GAME01/02, T-LE06 e T-W09-01 por posição previsível, colisões de objetos e revisão sem registro visível no manipulador. Evidências anteriores preservadas. FR-002/005/006/008/009/010/012/013 relacionados aos lotes propostos. W08 físico pendente.
+
+### CR-05 · implementação local
+
+| Área | Estado | Evidência |
+|---|---|---|
+| FR-003/004/005, ordem e objetos | parcial | `src/content/mvpCatalog.ts`, `src/game/HouseScene.ts`, `src/app/play/page.tsx` |
+| FR-007/014, prática e revisão | parcial | `src/adapters/idb.ts`, `src/application/appService.ts`, `src/content/gardenCatalog.ts` |
+| FR-002/006/008/009, cidade e escolhas | parcial | `src/app/adventure/page.tsx`, `src/components/CityScene.tsx`, `src/domain/cityAdventure.ts` |
+| FR-012/013, backup e shell | parcial | `src/adapters/idb.ts`, `public/sw.js` |
+| Validação | parcial | [EV-CR05-001](evidence/EV-CR05-001.md), 82 testes unitários passaram, build e E2E bloqueados pelo ambiente |
+
+A cidade usa ilustrações vetoriais e o sprite existente da gatinha. O criador local oferece pistas de cor para caixas. A apresentação permite notas e sons dos capítulos. A revisão física dos cinco capítulos e o piloto familiar seguem pendentes.

@@ -45,3 +45,7 @@ Estado da missão: idle → intro → active → evaluating → persisted → fe
 
 ## Rotas propostas
 `/` boot/home; `/play/` shell React+Phaser com estado de cena em domínio (não depender de URL dinâmica no export estático); `/collection/`; `/parents/` gate PIN; `/parents/settings/`, `/parents/backup/`. Navegação criança sempre com Home/Pause; botão voltar do browser preserva estado. Nenhuma rota infantil abre internet externa. Acesso direto a rota adulta exige gate em toda sessão, não só no menu. PIN expira ao sair, após 5 minutos inativo ou ocultar app; não é proteção contra acesso ao armazenamento pelo dono do dispositivo.
+
+## CR-05 · cidade
+
+A entrada principal abre a cidade. O capítulo apresenta a história e oferece pista falada ou ajuda escrita. A criança escolhe o objeto, caminho e som. O checkpoint local permite retomar. O editor guarda uma pista de cor para outra pessoa resolver. O palco permite tocar, inverter e desfazer notas.

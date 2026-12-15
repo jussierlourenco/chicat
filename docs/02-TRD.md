@@ -54,3 +54,7 @@ Local (fixtures), preview privado sem dados reais, produção familiar somente a
 - Apple: https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados — instalar web app via Safari.
 - WebKit: https://webkit.org/blog/14403/updates-to-storage-policy/ — persistência e eviction não são garantidas.
 - Phaser: https://phaser.io/oss/docs/phaser/concepts/scale-manager e https://phaser.io/oss/docs/phaser/concepts/input — escala e entrada; versão exata será validada na POC.
+
+## CR-05 · extensão local
+
+A rota estática `/adventure/` usa React, SVG e recursos locais. `src/domain/cityAdventure.ts` contém as transições puras. Sons do palco são sintetizados por Web Audio. O service worker precacheia HTML e referências de scripts e estilos das rotas. Validar instalação e navegação offline no build final.

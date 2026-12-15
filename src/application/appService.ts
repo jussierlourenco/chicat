@@ -12,6 +12,7 @@ import {
   REVIEW_TEMPLATE_BY_WORD,
   type ReviewTemplate,
 } from '@/content/mvpCatalog';
+import { GARDEN_REVIEW_TEMPLATES } from '@/content/gardenCatalog';
 import { toLocalCalendarDay } from '@/domain/learning/clock';
 import {
   computeParentDashboardMetrics,
@@ -154,7 +155,7 @@ export class AppApplicationService {
       missionId,
       packVersion,
       sessionId: state.activeSession.id,
-      seed: 20261214,
+      seed: crypto.getRandomValues(new Uint32Array(1))[0],
       nowIso: new Date().toISOString(),
     });
   }
@@ -224,7 +225,7 @@ export class AppApplicationService {
     const due = await this.repo.listDue(primary.profile.id, today, 8);
     const items: Array<{ due: DueReviewCandidate; template: ReviewTemplate }> = [];
     for (const d of due) {
-      const template = REVIEW_TEMPLATE_BY_WORD.get(d.wordId);
+      const template = REVIEW_TEMPLATE_BY_WORD.get(d.wordId) ?? GARDEN_REVIEW_TEMPLATES.find(t => t.wordId === d.wordId);
       if (template) {
         items.push({ due: d, template });
       }
@@ -307,6 +308,32 @@ export class AppApplicationService {
     await this.repo.deleteProfileAtomic();
     this.pinGate.lock();
     return true;
+  }
+
+  async recordPractice(params: {
+    itemId: string; wordId: string; contextId: string; selectedOptionId: string;
+    skill?: 'listening' | 'reading' | 'recall';
+    correct: boolean; firstAttempt: boolean; assistance: AssistanceKind; checkpoint?: string;
+  }): Promise<void> {
+    const primary = await this.repo.getPrimaryProfile();
+    if (!primary) throw new Error('Perfil ausente');
+    const nowIso = new Date().toISOString();
+    const session = await this.repo.startOrResumeSession(primary.profile.id,
+      `sess-${nowIso.slice(0, 10)}`, nowIso);
+    await this.repo.recordPracticeAtomic({
+      ...params, id: `practice-${crypto.randomUUID()}`, profileId: primary.profile.id,
+      sessionId: session.id, skill: params.skill ?? 'listening',
+      localDay: toLocalCalendarDay(nowIso, primary.settings.timezone), nowIso,
+    });
+  }
+
+  async getCityAdventure(): Promise<string | null> {
+    const value = await this.repo.getMetadata('cityAdventure');
+    return typeof value === 'string' ? value : null;
+  }
+
+  async saveCityAdventure(checkpoint: string): Promise<void> {
+    await this.repo.setMetadata('cityAdventure', checkpoint);
   }
 
   async getSchoolWords(): Promise<SchoolWordRecord[]> {

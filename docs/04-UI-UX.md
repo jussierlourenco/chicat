@@ -33,3 +33,7 @@ Paisagem 4:3: topo 12% [Home | nome da missão | ouvir | Pause]; área central 6
 
 ## Estados e acessibilidade
 Loading com texto e progresso real; erro de áudio permite texto/retry; offline ready/incompleto distinguíveis; botão disabled com explicação; feedback em live region moderada; VoiceOver com descrição de objetos; foco após mudança de tela; reduz movimento e desativa partículas; sem flashes; legendas; controle separado de música/voz/efeitos. Alternativa de selecionar e tocar destino ao drag. Não bloquear orientação. Usar pointer events, impedir dupla confirmação, não bloquear zoom fora do canvas. Pistas PT-BR acessíveis, não sempre traduzir a resposta antes de tentativa. A criança pode sair a qualquer momento.
+
+## CR-05 · cenas
+
+Cenas vetoriais com objetos selecionáveis por toque ou teclado e botões alternativos. A preferência de movimento reduzido desativa animações da cidade. A opção de som permite jogar com ajuda escrita.

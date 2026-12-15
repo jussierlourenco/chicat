@@ -33,3 +33,7 @@ IDB upgrades versionados e aditivos, fixtures v1→v2, export antes da migraçã
 
 ## Expansão futura (não implementar)
 Supabase Auth exclusivamente responsável + PostgreSQL: `guardians(id uuid PK references auth.users)`, `learner_profiles(id uuid PK, guardian_id uuid FK, alias, created_at)`, `attempts(id text PK, learner_id FK, payload jsonb, occurred_at)`, `completions(learner_id,mission_id PK composto)`, `rewards(learner_id,reward_id PK composto)`, `sync_devices(id uuid PK, learner_id FK, last_seen_at)`. Índices guardian_id, learner_id+occurred_at. RLS em todas tabelas: ownership via guardian_id = auth.uid(), policies SELECT/INSERT/UPDATE/DELETE explicitamente testadas; service role nunca no cliente. Event log imutável; sync por UUID idempotente, merge por conjunto de eventos, recálculo de domínio por ordem (occurred_at,id), conflitos de config por versão com confirmação. Exclusão conta remove dados associados por fluxo verificado. Contratos finais, migrations, retenção, backup, restore e DPIA/avaliação de privacidade exigem novo ADR/CR e aprovação; não provisionar agora.
+
+## CR-05 · dados locais
+
+A chave `cityAdventure` em metadata guarda JSON versionado com capítulo, etapa, escolhas, pista criada e notas. A leitura valida os campos conhecidos. A chave acompanha o backup e é removida na exclusão do perfil. Tentativas da cidade, jardim e revisão usam runs concluídos de prática, attempts e mastery. O checkpoint da tentativa da cidade é gravado na mesma transação. Nenhuma gravação remota foi adicionada.

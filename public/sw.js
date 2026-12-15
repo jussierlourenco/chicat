@@ -1,7 +1,8 @@
-const SHELL_CACHE = 'lea-shell-v4';
+const SHELL_CACHE = 'lea-shell-v5';
 const SHELL_URLS = [
   '/',
   '/play/',
+  '/adventure/',
   '/poc-visual/',
   '/collection/',
   '/parents/',
@@ -25,7 +26,21 @@ const SHELL_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS))
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      await cache.addAll(SHELL_URLS);
+      // Static export references route-specific scripts and styles in its HTML.
+      const pages = ['/', '/play/', '/adventure/', '/collection/', '/parents/', '/parents/settings/', '/parents/backup/'];
+      const assets = new Set();
+      for (const page of pages) {
+        const response = await cache.match(page);
+        if (!response) throw new Error('Shell ausente');
+        const html = await response.text();
+        for (const match of html.matchAll(/(?:src|href)="(\/_next\/[^"]+)"/g)) {
+          assets.add(match[1].replaceAll('&amp;', '&'));
+        }
+      }
+      await cache.addAll([...assets]);
+    })
   );
 });
 

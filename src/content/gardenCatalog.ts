@@ -162,3 +162,18 @@ export const GARDEN_MISSIONS: readonly GardenMission[] = [
     rewardLabelPt: 'Troféu Mundo 2: My Garden',
   },
 ];
+
+// Reuse catalog IDs when possible so practice contributes to the same word history.
+import { MVP_WORDS, type ReviewTemplate } from './mvpCatalog';
+
+export function gardenWordId(word: string): string {
+  return MVP_WORDS.find(w => w.lemma === word)?.id ?? `G-${word}`;
+}
+
+export const GARDEN_REVIEW_TEMPLATES: readonly ReviewTemplate[] = GARDEN_MISSIONS.map(m => ({
+  id: `review-${m.id}`, wordId: gardenWordId(m.targetWordEn), skill: 'listening',
+  contextId: `garden-review-${m.id}`, promptEn: `Find the ${m.targetWordEn}.`,
+  promptPt: `Encontre ${m.targetWordEn}.`, audioRelPath: '',
+  correctOptionId: m.targetWordEn,
+  options: m.options.map(o => ({ ...o, labelPt: o.labelEn })),
+}));

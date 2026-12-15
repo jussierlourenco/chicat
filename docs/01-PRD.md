@@ -40,3 +40,7 @@ Após 4 semanas de piloto, observar se a criança inicia e termina missões com 
 
 ## Restrições e dependências
 PWA Safari, iPad real ainda desconhecido, licença/arte pendente, responsável revisa nível e conteúdo; orçamento inicialmente sem API paga recorrente. NFRs normativos no TRD. Decisões pendentes no readiness.
+
+## CR-05 · Cidade debaixo do sofá
+
+Entrada principal para cinco capítulos com pistas em inglês, escolha de caminho e som, palco musical e criação local de enigmas de cor. A aventura preserva escolhas entre visitas. Ajuda e repetição são livres. Critérios e limites em [CR-05](CR-05-AVENTURAS.md). Piloto e release seguem pendentes.

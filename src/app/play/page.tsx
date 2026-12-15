@@ -1,17 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AppApplicationService, type AppBootState } from '@/application/appService';
 import type { AudioMetrics } from '@/adapters/audio';
 import { HouseStage } from '@/components/HouseStage';
 import { RepeatWithKitty } from '@/components/RepeatWithKitty';
-import { GARDEN_MISSIONS, type GardenMission } from '@/content/gardenCatalog';
+import { GARDEN_MISSIONS, gardenWordId, type GardenMission } from '@/content/gardenCatalog';
 import {
   MISSION_BY_ID,
   MVP_MISSIONS,
   MVP_SCENES,
   selectOptionsForCount,
+  shuffledOptions,
   type ReviewTemplate,
   type SceneId,
 } from '@/content/mvpCatalog';
@@ -70,6 +71,9 @@ export default function PlayHousePage() {
   // Review session mode (distinct contexts)
   const [reviewMode, setReviewMode] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
+  const practiceBusy = useRef(false);
+  const [practiceHelp, setPracticeHelp] = useState<string | null>(null);
+
 
   const reloadBoot = useCallback(async () => {
     const [snap, doneIds, due, sw, gardenDone] = await Promise.all([
@@ -167,7 +171,7 @@ export default function PlayHousePage() {
   const currentStep = activeMission.steps[Math.min(run?.stepIndex ?? 0, activeMission.steps.length - 1)];
   const mechanic = getMechanicBehavior(activeMission.mechanic);
   const scaffolding = resolveStepScaffolding(profileLevel, consecutiveErrors);
-  const visibleOptions = selectOptionsForCount(currentStep, scaffolding.optionCount);
+  const visibleOptions = selectOptionsForCount(currentStep, scaffolding.optionCount, String(run?.seed ?? 0) + currentStep.id);
   const packVersion = boot.pack.activeVersion ?? 'v1';
   const reducedMotion = Boolean(boot.settings?.reducedMotion || systemReducedMotion);
   const supportMode = boot.settings?.support ?? 'auto';
@@ -286,27 +290,27 @@ export default function PlayHousePage() {
     await handleOption(ok ? currentStep.correctOptionId : pickedTokens.join(' ') || 'empty');
   };
 
-  const handleHotspotTap = async (target: 'kitten' | 'water-bowl' | 'table' | 'window') => {
+  const handleHotspotTap = async (target: string) => {
     await service.audio.unlockByGesture();
-    if (target === 'kitten') {
-      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-meow.mp3`, boot.settings?.sfxVolume ?? 0.75);
-    } else if (target === 'water-bowl') {
-      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-drink.mp3`, boot.settings?.sfxVolume ?? 0.75);
-    } else {
-      await service.audio.playSfx(`/packs/${packVersion}/audio/sfx-pop.mp3`, boot.settings?.sfxVolume ?? 0.75);
-    }
-    if (!run || run.status !== 'active' || mechanic.usesSequenceBlocks) {
-      setHappySignal((s) => s + 1);
-      setStatusMsg('A gatinha gostou do carinho!');
+    // Only objects with a matching visual identity can submit an answer.
+    const spriteWords: Record<string, string> = {
+      'spr-bed': 'bed', 'spr-book': 'book', 'spr-pillow-shirt': 'pillow',
+      'spr-ball': 'ball', 'spr-s02-sofa': 'sofa', 'spr-s02-table-box': 'box',
+      'spr-s02-bookshelf': 'book', 'spr-window': 'window', 'spr-lamp': 'lamp',
+      'spr-s02-lamp': 'lamp', 'spr-s03-table': 'table', 'spr-s03-apple': 'apple',
+      'spr-s03-banana': 'banana', 'spr-s03-bread': 'bread', 'spr-s03-juice': 'juice',
+      'spr-bowl': 'bowl', 'spr-milk': 'milk', 'spr-s04-brushes': 'brush',
+      'spr-s04-soap-towel': 'towel', 'spr-s05-tree': 'tree', 'spr-s05-bird-bfly': 'bird',
+      'spr-s05-bush-sun': 'sun',
+    };
+    const word = spriteWords[target];
+    if (run?.status === 'active' && !mechanic.usesSequenceBlocks && word &&
+        visibleOptions.some((opt) => opt.id === word)) {
+      await handleOption(word);
       return;
     }
-    const matching = visibleOptions.find((opt) => opt.hotspotTarget === target);
-    if (matching) {
-      await handleOption(matching.id);
-    } else {
-      setHappySignal((s) => s + 1);
-      setStatusMsg('Explore os objetos e escolha abaixo!');
-    }
+    setHappySignal((s) => s + 1);
+    setStatusMsg('Explore os objetos e escolha a resposta abaixo!');
   };
 
   const handlePauseToggle = async () => {
@@ -510,17 +514,29 @@ export default function PlayHousePage() {
             const tpl = dueReviews[Math.min(reviewIndex, dueReviews.length - 1)].template;
             return (
               <div className="flex flex-col gap-3">
-                <p className="text-xl font-bold">{tpl.promptEn}</p>
-                <p className="text-sm text-[#3C3433]/80">{tpl.promptPt} (Contexto: {tpl.contextId})</p>
+                <p className="text-xl font-bold">Ouça e encontre o objeto.</p>
+                <button type="button" onClick={async()=>{await service.audio.unlockByGesture(); service.audio.speakEnglish(tpl.promptEn);}}>🔊 Ouvir revisão</button>
+                <button type="button" onClick={()=>setPracticeHelp(tpl.id)}>Ver ajuda</button>
+                {practiceHelp === tpl.id && <p>Ajuda · {tpl.promptPt}</p>}
                 <div className="flex flex-wrap gap-3">
-                  {selectOptionsForCount(tpl, scaffolding.optionCount).map((opt) => (
+                  {selectOptionsForCount(tpl, scaffolding.optionCount, tpl.id).map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={async () => {
                         await service.audio.unlockByGesture();
+                        if (practiceBusy.current) return;
                         const ok = opt.id === tpl.correctOptionId;
-                        setStatusMsg(ok ? `Ótima revisão de "${tpl.correctOptionId}"!` : `Tente "${tpl.correctOptionId}".`);
+                        practiceBusy.current = true;
+                        try {
+                          await service.recordPractice({ itemId: tpl.id, wordId: tpl.wordId, contextId: tpl.contextId,
+                            selectedOptionId: opt.id, correct: ok, firstAttempt: practiceHelp !== tpl.id,
+                            assistance: practiceHelp === tpl.id ? 'hint' : 'none', skill: tpl.skill });
+                        } catch { setStatusMsg('Não foi possível salvar a revisão. Tente novamente.'); return; }
+                        finally { practiceBusy.current = false; }
+                        if (!ok) setPracticeHelp(tpl.id);
+                        else setPracticeHelp(null);
+                        setStatusMsg(ok ? 'Muito bem! Revisão salva.' : 'Tente de novo. Ouça a pista novamente.');
                         if (ok) {
                           if (reviewIndex + 1 >= dueReviews.length) {
                             setReviewMode(false);
@@ -690,17 +706,31 @@ export default function PlayHousePage() {
                           Voltar ao Jardim
                         </button>
                       </div>
-                      <p className="text-lg font-bold text-[#3C3433]">{activeGardenMission.promptEn}</p>
-                      <p className="text-xs text-[#3C3433]/80">{activeGardenMission.promptPt}</p>
+                      <p className="text-lg font-bold text-[#3C3433]">Ouça a pista do jardim.</p>
+                      <button type="button" onClick={async()=>{await service.audio.unlockByGesture(); service.audio.speakEnglish(activeGardenMission.promptEn);}}>🔊 Ouvir pista</button>
+                      <button type="button" onClick={()=>setPracticeHelp(activeGardenMission.id)}>Ver ajuda</button>
+                      {practiceHelp === activeGardenMission.id && <p>Ajuda · {activeGardenMission.promptPt}</p>}
                       <div className="flex flex-wrap gap-2">
-                        {activeGardenMission.options.map((opt) => (
+                        {shuffledOptions(activeGardenMission.options, activeGardenMission.id).map((opt) => (
                           <button
                             key={opt.id}
                             type="button"
                             data-testid={`garden-opt-${opt.id}`}
                             onClick={async () => {
                               await service.audio.unlockByGesture();
-                              if (opt.id === activeGardenMission.targetWordEn) {
+                              if (practiceBusy.current) return;
+                              const ok = opt.id === activeGardenMission.targetWordEn;
+                              practiceBusy.current = true;
+                              try {
+                                await service.recordPractice({ itemId: activeGardenMission.id,
+                                  wordId: gardenWordId(activeGardenMission.targetWordEn),
+                                  contextId: `garden-${activeGardenMission.id}`, selectedOptionId: opt.id,
+                                  correct: ok, firstAttempt: practiceHelp !== activeGardenMission.id,
+                                  assistance: practiceHelp === activeGardenMission.id ? 'hint' : 'none' });
+                              } catch { setStatusMsg('Não foi possível salvar a tentativa.'); return; }
+                              finally { practiceBusy.current = false; }
+                              if (ok) {
+                                setPracticeHelp(null);
                                 const updated = await service.completeGardenMission(activeGardenMission.id);
                                 setGardenCompletions(updated);
                                 setHappySignal((s) => s + 1);
@@ -709,7 +739,8 @@ export default function PlayHousePage() {
                                 setStatusMsg(`Muito bem! ${activeGardenMission.speakPhraseEn}`);
                               } else {
                                 void service.audio.playSfx('/packs/v1/audio/tap.wav', 0.5);
-                                setStatusMsg(`Quase! Ouça a dica e procure "${activeGardenMission.targetWordEn}".`);
+                                setPracticeHelp(activeGardenMission.id);
+                                setStatusMsg('Quase! Ouça a pista novamente ou consulte a ajuda.');
                               }
                             }}
                             className="min-h-[52px] min-w-[104px] rounded-2xl bg-[#4E7A51] px-4 py-2.5 text-white font-bold"

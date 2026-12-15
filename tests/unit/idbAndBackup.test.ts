@@ -698,3 +698,26 @@ describe('DomesticPinGate & pinCrypto', () => {
     expect(gate.isUnlocked(tTouch + 1_000)).toBe(false);
   });
 });
+
+describe('CR-05 prática e checkpoint', () => {
+  it('salva prática e história juntos e restaura o backup sem duplicar', async () => {
+    const { repo } = createRepo();
+    const { profile, sessionId } = await seedProfileAndSession(repo);
+    const params = {
+      id: 'practice-test-1', profileId: profile.id, sessionId, itemId: 'city-find',
+      wordId: 'W010', skill: 'listening' as const, contextId: 'city-station-find',
+      selectedOptionId: 'blue', correct: true, assistance: 'none' as const,
+      firstAttempt: true, localDay: LOCAL_DAY, nowIso: NOW_ISO, checkpoint: '{"version":1}',
+    };
+    await repo.recordPracticeAtomic(params);
+    await repo.recordPracticeAtomic(params);
+    const snapshot = await repo.readExportSnapshot();
+    expect(snapshot?.attempts).toHaveLength(1);
+    expect(snapshot?.mastery).toHaveLength(1);
+    expect(await repo.getMetadata('cityAdventure')).toBe(params.checkpoint);
+    const backup = await exportBackupEnvelope(repo);
+    expect((await parseAndValidateBackup(JSON.stringify(backup))).ok).toBe(true);
+    await repo.deleteProfileAtomic();
+    expect(await repo.getMetadata('cityAdventure')).toBeNull();
+  });
+});

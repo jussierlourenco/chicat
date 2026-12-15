@@ -308,13 +308,17 @@ export default function HomePage() {
             )}
 
             <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Menu principal">
+              <a href="/adventure/" data-testid="nav-city"
+                className="min-h-[64px] inline-flex items-center justify-center rounded-2xl bg-[#EBC56D] px-5 py-4 text-[#4A3728] text-lg font-extrabold shadow-sm">
+                🚂 Cidade debaixo do sofá
+              </a>
               <Link
                 href="/play/"
                 data-testid="nav-play"
                 className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D97757] hover:bg-[#c86647] px-5 py-4 text-white text-lg font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
                 <span aria-hidden="true">▶</span>
-                <span>{boot.activeRun ? 'Continuar Aventura' : "Let's Play!"}</span>
+                <span>{boot.activeRun ? 'Continuar missão da casa' : 'Casa e jardim'}</span>
               </Link>
               <Link
                 href="/poc-visual/"

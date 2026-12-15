@@ -9,7 +9,7 @@ export interface HouseSceneBridge {
   avatarId?: string;
   reducedMotion: boolean;
   bannerText: string;
-  onHotspotTap: (target: 'kitten' | 'water-bowl' | 'table' | 'window') => void;
+  onHotspotTap: (target: string) => void;
 }
 
 const OUTLINE = 0x4a3728;
@@ -272,7 +272,7 @@ export class HouseScene extends Phaser.Scene {
         if (!this.reducedMotion) {
           this.tweens.add({ targets: img, scaleX: 1.06, scaleY: 0.95, duration: 85, yoyo: true });
         }
-        this.bridge.onHotspotTap(hotspot);
+        this.bridge.onHotspotTap(key);
       });
     }
     return img;
@@ -315,7 +315,7 @@ export class HouseScene extends Phaser.Scene {
       if (nearKitten) {
         this.playHappy();
       }
-      this.bridge.onHotspotTap(hotspot);
+      this.bridge.onHotspotTap(key);
     });
     c.on('pointerup', () => {
       if (moved) return;
@@ -323,7 +323,7 @@ export class HouseScene extends Phaser.Scene {
         this.tweens.add({ targets: c, scaleX: 1.15, scaleY: 0.88, duration: 90, yoyo: true });
       }
       this.walkKittenTo(c.x - 55, Math.max(520, c.y), () => this.playHappy());
-      this.bridge.onHotspotTap(hotspot);
+      this.bridge.onHotspotTap(key);
     });
 
     this.roomObjects.push(c);
@@ -341,7 +341,7 @@ export class HouseScene extends Phaser.Scene {
       this.nightOverlay?.setVisible(!on);
       lamp.setAlpha(on ? 1 : 0.78);
       spawnFloatingParticles(this, x, y - 30, 'star', this.reducedMotion);
-      this.bridge.onHotspotTap('window');
+      this.bridge.onHotspotTap(key);
     });
     this.roomObjects.push(lamp);
   }
@@ -369,7 +369,7 @@ export class HouseScene extends Phaser.Scene {
         item.setVisible(open);
         if (item.input) item.input.enabled = open;
       }
-      this.bridge.onHotspotTap('table');
+      this.bridge.onHotspotTap(closedKey);
     };
     closedImg.on('pointerdown', toggle);
     openImg.on('pointerdown', toggle);

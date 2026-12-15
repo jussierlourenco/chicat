@@ -608,6 +608,55 @@ export class AppIdbRepository {
     }
   }
 
+  // A short practice has its own completed run and never creates a mission reward.
+  // The attempt, mastery and optional story checkpoint share one transaction.
+  async recordPracticeAtomic(params: {
+    id: string; profileId: string; sessionId: string; itemId: string; wordId: string;
+    skill: SkillKind; contextId: string; selectedOptionId: string; correct: boolean;
+    assistance: AssistanceKind; firstAttempt: boolean; localDay: string; nowIso: string;
+    checkpoint?: string;
+  }): Promise<void> {
+    const db = await this.openCurrent();
+    try {
+      const tx = db.transaction([IDB_STORES.profiles, IDB_STORES.sessions, IDB_STORES.runs,
+        IDB_STORES.attempts, IDB_STORES.mastery, IDB_STORES.metadata], 'readwrite');
+      const profile = await reqPromise(tx.objectStore(IDB_STORES.profiles).get(params.profileId));
+      const session = (await reqPromise(tx.objectStore(IDB_STORES.sessions).get(params.sessionId))) as SessionRecord | undefined;
+      if (!profile || session?.profileId !== params.profileId) {
+        tx.abort();
+        throw new Error('Perfil ou sessão inválida');
+      }
+      const runs = tx.objectStore(IDB_STORES.runs);
+      if (await reqPromise(runs.get(params.id))) {
+        await txDone(tx);
+        return;
+      }
+      const masteryStore = tx.objectStore(IDB_STORES.mastery);
+      const previous = (await reqPromise(masteryStore.get([params.profileId, params.wordId, params.skill]))) as MasteryRecord | undefined;
+      const attempt: AttemptRecord = {
+        id: computeAttemptId(params.id, params.itemId, 1), profileId: params.profileId,
+        runId: params.id, sessionId: params.sessionId, itemId: params.itemId,
+        wordId: params.wordId, skill: params.skill, selectedOptionId: params.selectedOptionId,
+        correct: params.correct, assistance: params.assistance, firstAttempt: params.firstAttempt,
+        occurredAt: params.nowIso, localDay: params.localDay, activeMs: 0, engineVersion: ENGINE_VERSION,
+      };
+      const transition = applyAttemptToMastery(previous, {
+        ...attempt, contextId: params.contextId,
+      });
+      runs.put({ id: params.id, profileId: params.profileId, sessionId: params.sessionId,
+        missionId: 'practice', packVersion: 'v1', stepIndex: 1, nextAttemptOrdinal: 2,
+        status: 'completed', seed: 0, updatedAt: params.nowIso } satisfies RunRecord);
+      tx.objectStore(IDB_STORES.attempts).put(attempt);
+      masteryStore.put(transition.mastery);
+      if (params.checkpoint !== undefined) {
+        tx.objectStore(IDB_STORES.metadata).put({ key: 'cityAdventure', value: params.checkpoint } satisfies MetadataRecord);
+      }
+      await txDone(tx);
+    } finally {
+      db.close();
+    }
+  }
+
   async listDue(
     profileId: string,
     localDay: string,
@@ -761,6 +810,9 @@ export class AppIdbRepository {
       for (const m of data.mastery) tx.objectStore(IDB_STORES.mastery).put(m);
       for (const c of data.completions) tx.objectStore(IDB_STORES.completions).put(c);
       for (const rw of data.rewards) tx.objectStore(IDB_STORES.rewards).put(rw);
+      for (const key of ['schoolWords', 'gardenCompletions', 'cityAdventure', 'lastBackupAt']) {
+        tx.objectStore(IDB_STORES.metadata).delete(key);
+      }
       for (const md of data.metadata) {
         if (md.key !== 'activePack' && md.key !== 'stagedPack') {
           tx.objectStore(IDB_STORES.metadata).put(md);
@@ -775,9 +827,12 @@ export class AppIdbRepository {
   async deleteProfileAtomic(): Promise<void> {
     const db = await this.openCurrent();
     try {
-      const tx = db.transaction([...PROFILE_SCOPED_STORES], 'readwrite');
+      const tx = db.transaction([...PROFILE_SCOPED_STORES, IDB_STORES.metadata], 'readwrite');
       for (const storeName of PROFILE_SCOPED_STORES) {
         tx.objectStore(storeName).clear();
+      }
+      for (const key of ['schoolWords', 'gardenCompletions', 'cityAdventure', 'lastBackupAt']) {
+        tx.objectStore(IDB_STORES.metadata).delete(key);
       }
       await txDone(tx);
     } finally {

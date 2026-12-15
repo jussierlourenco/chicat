@@ -497,14 +497,28 @@ export const REVIEW_TEMPLATE_BY_WORD = new Map<string, ReviewTemplate>(
   REVIEW_TEMPLATES.map((t) => [t.wordId, t])
 );
 
+// Stable within a run, including replay and restoration.
+export function shuffledOptions<T>(options: readonly T[], seed: string): T[] {
+  let state = 2166136261;
+  for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619) >>> 0;
+  const result = [...options];
+  for (let i = result.length - 1; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor((state / 4294967296) * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 export function selectOptionsForCount(
   stepDef: Pick<MissionStepDef, 'options' | 'correctOptionId'>,
-  optionCount: 2 | 3 | 4
+  optionCount: 2 | 3 | 4,
+  seed = ''
 ): readonly MissionOption[] {
   const correct = stepDef.options.find((o) => o.id === stepDef.correctOptionId);
   const distractors = stepDef.options.filter((o) => o.id !== stepDef.correctOptionId);
-  const sliced = distractors.slice(0, Math.max(1, optionCount - 1));
-  return correct ? [correct, ...sliced] : stepDef.options.slice(0, optionCount);
+  const selected = correct ? [correct, ...distractors.slice(0, optionCount - 1)] : stepDef.options.slice(0, optionCount);
+  return shuffledOptions(selected, seed + ':' + stepDef.correctOptionId + ':' + optionCount);
 }
 
 export function getLevelOptionCount(level: LearnerLevel): 2 | 3 | 4 {
