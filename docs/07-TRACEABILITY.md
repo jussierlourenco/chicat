@@ -16,9 +16,9 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | FR-011 | W02 W06 | src/app/parents/settings/page.tsx, src/app/play/page.tsx, src/adapters/idb.ts | T-UI01 T-GAME03 | EV-W02-001 + EV-W06-001 (som, pistas, duração, reducedMotion persistidos e aplicados PASS) | feito |
 | FR-012 | W02 W06 | src/adapters/backup.ts, src/app/parents/backup/page.tsx | T-DATA02 T-DATA03 T-SEC02 | EV-W02-001 + EV-W06-001 (export/import/checksum/exclusão dupla e recuperação PASS) | feito |
 | FR-013 | W01 W02 W07 | public/sw.js, src/adapters/packCache.ts | T-OFF01..03 T-UPD01 | EV-W02-001 + EV-W05-001 + EV-W07-001 (SW offline play, cache recovery e v1→v2 WebKit/Chromium PASS; iPad físico pendente) | parcial |
-| FR-014 | W09 CR-03 | src/app/parents/page.tsx, src/app/play/page.tsx, src/application/appService.ts | T-W09-01 (unit + E2E) | EV-W09-001 + EV-CR03-FR014 (reforço escolar em /parents/ e prática em /play/ PASS; Mundo 2 completo aguarda pós-W08) | parcial |
-| FR-015 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: Supabase RLS) | T-W09-02 | EV-W09-001 (threat model RLS/custo documentado; implementação aguarda CR) | planejado (W09) |
-| FR-016 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: prática oral opcional local) | T-W09-03 | EV-W09-001 (restrição zero upload de voz documentada; implementação aguarda CR) | planejado (W09) |
+| FR-014 | W09 CR-03 CR-04 | src/app/parents/page.tsx, src/app/play/page.tsx, src/content/gardenCatalog.ts | T-W09-01 (unit + E2E) | EV-CR03-FR014 + EV-CR04-FR014-FR016 (Reforço Escolar + Mundo 2 My Garden GM01..GM10 PASS) | feito |
+| FR-015 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: Supabase RLS) | T-W09-02 | EV-W09-001 (aguardando criação/credenciais Supabase pelo responsável) | bloqueado (aguardando credenciais) |
+| FR-016 | W09 CR-04 | src/components/RepeatWithKitty.tsx, src/app/play/page.tsx | T-W09-03 (E2E) | EV-CR04-FR014-FR016 (prática oral local opcional sem upload/gravação, sempre pulável PASS) | feito |
 | BR-001 | W04 W05 W07 | src/app/play/page.tsx, src/content/mvpCatalog.ts | T-GAME03 T-CONT01 | EV-W05-001 + EV-W07-001 (20 missões sem penalidade/cronômetro, pausa/ajuda PASS; revisão pedagógica D06 pendente) | parcial |
 | BR-002 | W03 W04 | src/domain/learning/engine.ts, src/app/play/page.tsx | T-GAME03 T-LE05 | EV-W03-001 + EV-W05-001 (sessão, pausa e revisão até 8 itens integrados) | feito |
 | BR-003 | W03 | src/domain/learning/engine.ts | T-LE01..06 | EV-W03-001 (domínio apenas 1ª tentativa sem pista; assistido=prática PASS) | feito |

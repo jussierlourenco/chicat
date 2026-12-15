@@ -119,7 +119,7 @@ export interface RewardRecord {
 }
 
 export interface MetadataRecord {
-  key: 'activePack' | 'stagedPack' | 'schemaVersion' | 'engineVersion' | 'lastBackupAt' | 'schoolWords';
+  key: 'activePack' | 'stagedPack' | 'schemaVersion' | 'engineVersion' | 'lastBackupAt' | 'schoolWords' | 'gardenCompletions';
   value: string | number;
 }
 

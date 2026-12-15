@@ -358,4 +358,23 @@ export class AppApplicationService {
     await this.repo.setMetadata('schoolWords', JSON.stringify(next));
     return next;
   }
+
+  async getGardenCompletions(): Promise<string[]> {
+    const raw = await this.repo.getMetadata('gardenCompletions');
+    if (typeof raw !== 'string') return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as string[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async completeGardenMission(missionId: string): Promise<string[]> {
+    const existing = await this.getGardenCompletions();
+    if (existing.includes(missionId)) return existing;
+    const next = [...existing, missionId];
+    await this.repo.setMetadata('gardenCompletions', JSON.stringify(next));
+    return next;
+  }
 }

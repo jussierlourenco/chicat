@@ -172,7 +172,7 @@ export class AppAudioAdapter {
    * Speaks English text using native iPadOS/browser speechSynthesis (100% offline on iPadOS)
    * when audio is unlocked and not muted. Falls back silently if speechSynthesis is absent.
    */
-  speakEnglish(text: string): boolean {
+  speakEnglish(text: string, options?: { isReplay?: boolean }): boolean {
     if (!this.unlocked || this.muted || typeof window === 'undefined') return false;
     const synth = window.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
@@ -189,6 +189,10 @@ export class AppAudioAdapter {
         voices.find((v) => v.lang.startsWith('en'));
       if (preferred) utter.voice = preferred;
       synth.speak(utter);
+      this.playCount += 1;
+      if (options?.isReplay) {
+        this.replayCount += 1;
+      }
       return true;
     } catch {
       return false;

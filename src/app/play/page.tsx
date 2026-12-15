@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { AppApplicationService, type AppBootState } from '@/application/appService';
 import type { AudioMetrics } from '@/adapters/audio';
 import { HouseStage } from '@/components/HouseStage';
+import { RepeatWithKitty } from '@/components/RepeatWithKitty';
+import { GARDEN_MISSIONS, type GardenMission } from '@/content/gardenCatalog';
 import {
   MISSION_BY_ID,
   MVP_MISSIONS,
@@ -31,6 +33,10 @@ export default function PlayHousePage() {
   const [service] = useState(() => new AppApplicationService());
   const [boot, setBoot] = useState<AppBootState | null>(null);
   const [completedMissions, setCompletedMissions] = useState<string[]>([]);
+  const [gardenCompletions, setGardenCompletions] = useState<string[]>([]);
+  const [worldMode, setWorldMode] = useState<'home' | 'garden'>('home');
+  const [activeGardenMission, setActiveGardenMission] = useState<GardenMission | null>(null);
+  const [showOralPractice, setShowOralPractice] = useState(false);
   const [dueReviews, setDueReviews] = useState<Array<{ template: ReviewTemplate }>>([]);
   const [schoolWords, setSchoolWords] = useState<SchoolWordRecord[]>([]);
   const [schoolPracticeMode, setSchoolPracticeMode] = useState(false);
@@ -66,16 +72,18 @@ export default function PlayHousePage() {
   const [reviewIndex, setReviewIndex] = useState(0);
 
   const reloadBoot = useCallback(async () => {
-    const [snap, doneIds, due, sw] = await Promise.all([
+    const [snap, doneIds, due, sw, gardenDone] = await Promise.all([
       service.bootstrap(),
       service.getCompletedMissionIds(),
       service.getDueReviewTemplates(),
       service.getSchoolWords(),
+      service.getGardenCompletions(),
     ]);
     setBoot(snap);
     setCompletedMissions(doneIds);
     setDueReviews(due.map((d) => ({ template: d.template })));
     setSchoolWords(sw);
+    setGardenCompletions(gardenDone);
     setAudio(service.audio.getMetrics());
   }, [service]);
 
@@ -92,11 +100,13 @@ export default function PlayHousePage() {
       service.getCompletedMissionIds(),
       service.getDueReviewTemplates(),
       service.getSchoolWords(),
-    ]).then(([state, doneIds, due, sw]) => {
+      service.getGardenCompletions(),
+    ]).then(([state, doneIds, due, sw, gardenDone]) => {
       setBoot(state);
       setCompletedMissions(doneIds);
       setDueReviews(due.map((d) => ({ template: d.template })));
       setSchoolWords(sw);
+      setGardenCompletions(gardenDone);
       setSystemReducedMotion(Boolean(mediaQuery?.matches));
       setAudio(service.audio.getMetrics());
     });
@@ -166,7 +176,7 @@ export default function PlayHousePage() {
   const activeMinutes = Math.floor((boot.activeSession?.activeMs ?? 0) / 60_000);
   const breakNudgeVisible = activeMinutes >= sessionPlan.breakSuggestionMinutes;
 
-  const activeSceneId: SceneId = run ? activeMission.sceneId : selectedRoom;
+  const activeSceneId: SceneId = run ? activeMission.sceneId : worldMode === 'garden' ? 'S05' : selectedRoom;
   const stageBannerText = run
     ? currentStep.instructionEn
     : `${MVP_SCENES.find((s) => s.id === selectedRoom)?.titleEn ?? 'My Home'} — Choose a mission!`;
@@ -177,16 +187,17 @@ export default function PlayHousePage() {
 
   const playStepAudio = async (isReplay = false) => {
     await service.audio.unlockByGesture();
-    const res = await service.audio.play(`/packs/${packVersion}/${currentStep.audioRelPath}`, {
-      volume: boot.settings?.voiceVolume ?? 0.9,
-      isReplay,
-    });
-    if (res === 'played') {
-      service.audio.speakEnglish(currentStep.instructionEn);
-    }
+    const textToSpeak = activeGardenMission ? activeGardenMission.speakPhraseEn : currentStep.instructionEn;
+    const spoke = service.audio.speakEnglish(textToSpeak, { isReplay });
+    const res = spoke
+      ? 'played'
+      : await service.audio.play(`/packs/${packVersion}/${currentStep.audioRelPath}`, {
+          volume: boot.settings?.voiceVolume ?? 0.9,
+          isReplay,
+        });
     setAudio(service.audio.getMetrics());
     if (res === 'played') {
-      setStatusMsg(isReplay ? 'Ouvindo novamente (sem penalidade).' : currentStep.instructionEn);
+      setStatusMsg(isReplay ? 'Ouvindo novamente (sem penalidade).' : textToSpeak);
     } else if (res === 'deduped') {
       setStatusMsg('Áudio já em reprodução (sem som duplicado).');
     } else if (res === 'muted') {
@@ -631,69 +642,190 @@ export default function PlayHousePage() {
 
             {!run ? (
               <div className="flex flex-col gap-4" data-testid="my-home-map">
-                <div className="flex flex-wrap gap-2">
-                  {MVP_SCENES.map((scene) => (
-                    <button
-                      key={scene.id}
-                      type="button"
-                      data-testid={`room-tab-${scene.id}`}
-                      onClick={() => setSelectedRoom(scene.id)}
-                      className={`min-h-[44px] rounded-xl px-3.5 py-2 text-sm font-bold focus-visible:outline-3 focus-visible:outline-[#245B91] ${
-                        selectedRoom === scene.id
-                          ? 'bg-[#895447] text-white'
-                          : 'bg-[#D7EAF4] text-[#3C3433]'
-                      }`}
-                    >
-                      {scene.titlePt}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  {roomMissions.map((m) => {
-                    const done = completedMissions.includes(m.id);
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        data-testid={`btn-start-mission-${m.id}`}
-                        onClick={() => handleStartMission(m.id)}
-                        className="min-h-[52px] flex items-center justify-between rounded-xl border border-[#895447]/25 bg-[#FFF8EE] px-4 py-2.5 text-left font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
-                      >
-                        <span>
-                          {m.id} · {m.titleEn} <span className="text-xs opacity-75">({m.mechanic})</span>
-                        </span>
-                        <span className={`text-xs rounded-full px-2.5 py-1 ${done ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'}`}>
-                          {done ? 'Concluída' : 'Jogar'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-1 border-t border-[#3C3433]/10">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Escolha o mundo">
                   <button
                     type="button"
-                    data-testid="btn-start-run"
-                    onClick={() => handleStartMission('M09')}
-                    className="min-h-[52px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                    data-testid="btn-world-home"
+                    onClick={() => {
+                      setWorldMode('home');
+                      setActiveGardenMission(null);
+                      setShowOralPractice(false);
+                    }}
+                    className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-bold ${
+                      worldMode === 'home' ? 'bg-[#895447] text-white' : 'bg-[#FFF8EE] text-[#3C3433] border border-[#895447]/25'
+                    }`}
                   >
-                    Começar M09 (Água para a gatinha)
+                    Mundo 1: My Home ({completedMissions.length}/20)
                   </button>
-                  {dueReviews.length > 0 && (
-                    <button
-                      type="button"
-                      data-testid="btn-start-review"
-                      onClick={() => {
-                        setReviewMode(true);
-                        setReviewIndex(0);
-                      }}
-                      className="min-h-[52px] rounded-xl bg-[#D5E9D4] px-4 py-3 font-bold"
-                    >
-                      Revisar ({dueReviews.length})
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    data-testid="btn-world-garden"
+                    onClick={() => {
+                      setWorldMode('garden');
+                      setShowOralPractice(false);
+                    }}
+                    className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-bold ${
+                      worldMode === 'garden' ? 'bg-[#4E7A51] text-white' : 'bg-[#D5E9D4] text-[#3C3433]'
+                    }`}
+                  >
+                    Mundo 2: My Garden ({gardenCompletions.length}/10)
+                  </button>
                 </div>
+
+                {worldMode === 'garden' ? (
+                  activeGardenMission ? (
+                    <div data-testid="garden-mission-runner" className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="font-bold text-base">
+                          {activeGardenMission.id} · {activeGardenMission.titleEn}
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveGardenMission(null);
+                            setShowOralPractice(false);
+                          }}
+                          className="min-h-[44px] rounded-xl bg-[#D7EAF4] px-3 py-1.5 text-xs font-bold"
+                        >
+                          Voltar ao Jardim
+                        </button>
+                      </div>
+                      <p className="text-lg font-bold text-[#3C3433]">{activeGardenMission.promptEn}</p>
+                      <p className="text-xs text-[#3C3433]/80">{activeGardenMission.promptPt}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {activeGardenMission.options.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            data-testid={`garden-opt-${opt.id}`}
+                            onClick={async () => {
+                              await service.audio.unlockByGesture();
+                              if (opt.id === activeGardenMission.targetWordEn) {
+                                const updated = await service.completeGardenMission(activeGardenMission.id);
+                                setGardenCompletions(updated);
+                                setHappySignal((s) => s + 1);
+                                setLastRewardText(activeGardenMission.rewardLabelPt);
+                                service.audio.speakEnglish(activeGardenMission.speakPhraseEn);
+                                setStatusMsg(`Muito bem! ${activeGardenMission.speakPhraseEn}`);
+                              } else {
+                                void service.audio.playSfx('/packs/v1/audio/tap.wav', 0.5);
+                                setStatusMsg(`Quase! Ouça a dica e procure "${activeGardenMission.targetWordEn}".`);
+                              }
+                            }}
+                            className="min-h-[52px] min-w-[104px] rounded-2xl bg-[#4E7A51] px-4 py-2.5 text-white font-bold"
+                          >
+                            {opt.labelEn}
+                          </button>
+                        ))}
+                      </div>
+
+                      <RepeatWithKitty
+                        phraseEn={activeGardenMission.speakPhraseEn}
+                        onListenModel={() => {
+                          service.audio.unlockByGesture();
+                          service.audio.speakEnglish(activeGardenMission.speakPhraseEn);
+                        }}
+                        onFinished={() => {
+                          setActiveGardenMission(null);
+                          setStatusMsg('Ótima aventura no Jardim!');
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div data-testid="garden-missions-list" className="flex flex-col gap-2">
+                      {GARDEN_MISSIONS.map((gm) => {
+                        const done = gardenCompletions.includes(gm.id);
+                        return (
+                          <button
+                            key={gm.id}
+                            type="button"
+                            data-testid={`btn-start-garden-${gm.id}`}
+                            onClick={() => {
+                              setActiveGardenMission(gm);
+                              service.audio.unlockByGesture();
+                              service.audio.speakEnglish(gm.speakPhraseEn);
+                              setStatusMsg(gm.promptEn);
+                            }}
+                            className="min-h-[52px] flex items-center justify-between rounded-xl border border-[#4E7A51]/30 bg-[#FFF8EE] px-4 py-2.5 text-left font-semibold"
+                          >
+                            <span>
+                              {gm.id} · {gm.titleEn}
+                            </span>
+                            <span className={`text-xs rounded-full px-2.5 py-1 ${done ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'}`}>
+                              {done ? 'Concluída' : 'Jogar'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : (
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {MVP_SCENES.map((scene) => (
+                        <button
+                          key={scene.id}
+                          type="button"
+                          data-testid={`room-tab-${scene.id}`}
+                          onClick={() => setSelectedRoom(scene.id)}
+                          className={`min-h-[44px] rounded-xl px-3.5 py-2 text-sm font-bold focus-visible:outline-3 focus-visible:outline-[#245B91] ${
+                            selectedRoom === scene.id
+                              ? 'bg-[#895447] text-white'
+                              : 'bg-[#D7EAF4] text-[#3C3433]'
+                          }`}
+                        >
+                          {scene.titlePt}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      {roomMissions.map((m) => {
+                        const done = completedMissions.includes(m.id);
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            data-testid={`btn-start-mission-${m.id}`}
+                            onClick={() => handleStartMission(m.id)}
+                            className="min-h-[52px] flex items-center justify-between rounded-xl border border-[#895447]/25 bg-[#FFF8EE] px-4 py-2.5 text-left font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                          >
+                            <span>
+                              {m.id} · {m.titleEn} <span className="text-xs opacity-75">({m.mechanic})</span>
+                            </span>
+                            <span className={`text-xs rounded-full px-2.5 py-1 ${done ? 'bg-[#D5E9D4]' : 'bg-[#F6D6C8]'}`}>
+                              {done ? 'Concluída' : 'Jogar'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-1 border-t border-[#3C3433]/10">
+                      <button
+                        type="button"
+                        data-testid="btn-start-run"
+                        onClick={() => handleStartMission('M09')}
+                        className="min-h-[52px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                      >
+                        Começar M09 (Água para a gatinha)
+                      </button>
+                      {dueReviews.length > 0 && (
+                        <button
+                          type="button"
+                          data-testid="btn-start-review"
+                          onClick={() => {
+                            setReviewMode(true);
+                            setReviewIndex(0);
+                          }}
+                          className="min-h-[52px] rounded-xl bg-[#D5E9D4] px-4 py-3 font-bold"
+                        >
+                          Revisar ({dueReviews.length})
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
               <div className="flex flex-col gap-4">
@@ -824,6 +956,14 @@ export default function PlayHousePage() {
                   >
                     Ajuda PT
                   </button>
+                  <button
+                    type="button"
+                    data-testid="btn-toggle-oral"
+                    onClick={() => setShowOralPractice((v) => !v)}
+                    className="min-h-[48px] rounded-xl bg-[#EBC56D]/60 px-4 py-2 font-semibold focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                  >
+                    {showOralPractice ? 'Fechar fala' : 'Falar (opcional)'}
+                  </button>
                   {run.status === 'active' && (
                     <button
                       type="button"
@@ -835,6 +975,14 @@ export default function PlayHousePage() {
                     </button>
                   )}
                 </div>
+
+                {showOralPractice && (
+                  <RepeatWithKitty
+                    phraseEn={currentStep.instructionEn}
+                    onListenModel={() => playStepAudio(true)}
+                    onFinished={() => setShowOralPractice(false)}
+                  />
+                )}
               </div>
             )}
           </section>

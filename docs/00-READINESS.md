@@ -16,10 +16,10 @@ Estado: **planejamento aprovado em princípio pelo responsável; implementação
   - iPad da criança: **10ª geração** (versão exata do iPadOS do aparelho da criança pendente de leitura no menu Ajustes → Geral → Sobre durante a instalação).
   - POC automatizada WebKit/Chromium executada em `W01`..`W07`; execução física (`T-IPAD01..03`, `T-OFF01`, `T-PERF01`) autorizada para o piloto `W08` assim que publicado em HTTPS.
 - D02: confirmar inglês inicial por observação lúdica durante o piloto `W08` (não presumir Pre-A1 pelo ano escolar) e preferências de atividade.
-- D03: aprovar estilo; Chi de Chi's Sweet Home é referência desejada. Uso de personagem/arte de terceiros exige avaliação de direitos e autorização adequada; **aprovado uso de mascote original provisório na POC/MVP e no piloto familiar `W08` (2026-12-14)** até eventual arte final licenciada. Não publicar material sem licença. Não copiar imagens de mangá nem extrair sprites.
-- D04: **aprovado** local-first IndexedDB, exportação/importação e ausência de conta no MVP (2026-12-14); Supabase fica em etapa futura opcional.
+- D03: **resolvida para uso pessoal/familiar (2026-12-15)** — sem intenção de distribuição comercial/pública; mantido mascote original autoral sem copiar imagens de mangá nem extrair sprites de terceiros.
+- D04: **aprovado** local-first IndexedDB, exportação/importação e ausência de conta no MVP (2026-12-14); Supabase (`FR-015`) aguardando criação/credenciais pelo responsável.
 - D05: **aprovado e publicado em HTTPS a R$ 0** em `https://chicat-lili.vercel.app/` (2026-12-14, Vercel Hobby). Smoke remoto `EV-W08-001` verificou HTTP/2 200 com HSTS, SW offline, `0` cookies e `0` requisições de terceiros em WebKit/Chromium. Observação: no momento a URL responde `200 OK` sem barreira de login (adequado se mantida privada por link não listado + zero PII; se o responsável desejar login prévio, ativar *Deployment Protection / Vercel Authentication* após instalar ou testar compatibilidade offline).
-- D06: **aprovado uso dos áudios sintéticos provisórios no piloto familiar `W08` (2026-12-14)**; revisão curricular final, locução licenciada en-US e avaliação pós-4 semanas permanecem abertos após o piloto.
+- D06: **resolvida a R$ 0 (2026-12-15)** — priorizada voz nativa `en-US` (`speechSynthesis`, `rate: 0.88`, sem sobreposição com bip sintético) mantendo os `.wav` sintéticos apenas como fallback offline quando `speechSynthesis` estiver ausente.
 - D07: resolvida quanto à fonte. Skill `finalizar-prompt` recebida e adaptada ao projeto em [FINALIZAR-PROMPT](specs/FINALIZAR-PROMPT.md). Aprovação geral não equivale a autorização de commit/push/deploy nem a validação de comandos inexistentes.
 
 ## Gate 1 checklist
