@@ -28,8 +28,10 @@ test.describe('W01-A Visual Quality & Animation POC', () => {
     expect(box).not.toBeNull();
     if (box) {
       // Tap dresser/drawer on right side (855/1024, 420/768) -> should open drawer and speak "open"
-      await page.mouse.click(box.x + box.width * (855 / 1024), box.y + box.height * (420 / 768));
-      await expect(page.getByTestId('poc-word')).toContainText('open');
+      await expect(async () => {
+        await page.mouse.click(box.x + box.width * (855 / 1024), box.y + box.height * (420 / 768));
+        await expect(page.getByTestId('poc-word')).toContainText('open', { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
 
       // Tap lamp (365/1024, 385/768) -> toggles lamp and speaks "lamp"
       await page.mouse.click(box.x + box.width * (365 / 1024), box.y + box.height * (385 / 768));

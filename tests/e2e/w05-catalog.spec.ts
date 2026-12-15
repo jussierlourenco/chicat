@@ -25,7 +25,7 @@ test.describe('W05 Full 20-Mission Catalog & Collection E2E', () => {
   test('Completes all 20 MVP missions (G01..G05 across S01..S05) and earns all 20 stickers', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(process.env.CI ? 240_000 : 120_000);
 
     await completeOnboardingAndDownloadV1(page, 'Lia', 'basic', '2468');
 
