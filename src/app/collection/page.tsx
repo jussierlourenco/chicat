@@ -3,26 +3,52 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AppApplicationService } from '@/application/appService';
+import { DecorStage } from '@/components/DecorStage';
 import { MVP_MISSIONS } from '@/content/mvpCatalog';
 import type { RewardRecord } from '@/domain/types';
+
+const AVATAR_STYLES = [
+  { id: 'kitten-sage', label: 'Clássico' },
+  { id: 'explorer-sky', label: 'Vestido Azul' },
+  { id: 'star-peach', label: 'Vestido Pêssego' },
+] as const;
 
 export default function CollectionPage() {
   const [service] = useState(() => new AppApplicationService());
   const [rewards, setRewards] = useState<RewardRecord[]>([]);
+  const [avatarId, setAvatarId] = useState<string>('kitten-sage');
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  const loadRewards = useCallback(async () => {
+  const loadSnapshot = useCallback(async () => {
     const snap = await service.repo.readExportSnapshot();
     setRewards(snap?.rewards ?? []);
+    if (snap?.profile?.avatarId) {
+      setAvatarId(snap.profile.avatarId);
+    }
+    if (snap?.settings) {
+      setReducedMotion(snap.settings.reducedMotion);
+    }
     setLoaded(true);
   }, [service]);
 
   useEffect(() => {
     service.pinGate.lock();
+    let active = true;
     service.repo.readExportSnapshot().then((snap) => {
+      if (!active) return;
       setRewards(snap?.rewards ?? []);
+      if (snap?.profile?.avatarId) {
+        setAvatarId(snap.profile.avatarId);
+      }
+      if (snap?.settings) {
+        setReducedMotion(snap.settings.reducedMotion);
+      }
       setLoaded(true);
     });
+    return () => {
+      active = false;
+    };
   }, [service]);
 
   const earnedMap = new Map(rewards.map((r) => [r.rewardId, r]));
@@ -30,8 +56,21 @@ export default function CollectionPage() {
 
   const handleToggleEquip = async (rewardId: string) => {
     await service.toggleRewardEquipped(rewardId);
-    await loadRewards();
+    await loadSnapshot();
   };
+
+  const handleSelectAvatar = async (nextAvatarId: string) => {
+    setAvatarId(nextAvatarId);
+    await service.setAvatarId(nextAvatarId);
+  };
+
+  const handleSpeakWord = useCallback(
+    (word: string) => {
+      service.audio.unlockByGesture();
+      void service.audio.speakEnglish(word);
+    },
+    [service],
+  );
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 flex flex-col gap-5">
@@ -52,9 +91,45 @@ export default function CollectionPage() {
 
       <section
         data-testid="decorated-home-preview"
-        className="rounded-2xl bg-[#FFF8EE] p-5 border-2 border-[#895447]/25 flex flex-col gap-2"
+        className="rounded-2xl bg-[#FFF8EE] p-5 border-2 border-[#895447]/25 flex flex-col gap-4"
       >
-        <h2 className="text-lg font-bold">Cantinho da Gatinha</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">Cantinho da Gatinha</h2>
+            <p className="text-xs text-[#3C3433]/80">
+              Arraste os itens conquistados pela casa, abra o guarda-roupa ou coloque a gatinha na cama!
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Estilo da personagem">
+            {AVATAR_STYLES.map((st) => {
+              const active = avatarId === st.id;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  data-testid={`btn-outfit-${st.id}`}
+                  aria-pressed={active}
+                  onClick={() => handleSelectAvatar(st.id)}
+                  className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-bold border transition focus-visible:outline-3 focus-visible:outline-[#245B91] ${
+                    active
+                      ? 'bg-[#895447] text-white border-[#895447]'
+                      : 'bg-white text-[#3C3433] border-[#895447]/30'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <DecorStage
+          equippedIds={equippedList.map((r) => r.rewardId)}
+          avatarId={avatarId}
+          reducedMotion={reducedMotion}
+          onSpeakWord={handleSpeakWord}
+        />
+
         {equippedList.length === 0 ? (
           <p className="text-sm text-[#3C3433]/80">
             Toque em qualquer figurinha conquistada abaixo para decorar o cantinho da gatinha (nenhuma moeda necessária).

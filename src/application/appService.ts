@@ -261,6 +261,17 @@ export class AppApplicationService {
     });
   }
 
+  async setAvatarId(avatarId: string): Promise<ProfileRecord | null> {
+    const primary = await this.repo.getPrimaryProfile();
+    if (!primary) return null;
+    const updated = await this.repo.updateSettingsAndLevel({
+      profileId: primary.profile.id,
+      avatarId,
+      settingsPatch: {},
+    });
+    return updated.profile;
+  }
+
   async pauseRun(runId: string): Promise<RunRecord | null> {
     return this.repo.setRunStatus(runId, 'paused', new Date().toISOString());
   }

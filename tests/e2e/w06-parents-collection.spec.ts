@@ -99,10 +99,17 @@ test.describe('W06 Parents Dashboard & Decor Collection E2E', () => {
   });
 
   test('2) FR-008: Decor Collection Persistence across reload', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
     await completeOnboardingAndDownloadV1(page, 'Luna', 'basic', '2468');
     await completeM09Mission(page);
 
     await page.goto('/collection/');
+    const stageWrap = page.getByTestId('decor-stage-canvas-wrap');
+    await expect(stageWrap).toBeVisible();
+    await expect(stageWrap.locator('canvas')).toBeVisible({ timeout: 10_000 });
+
     const equipBtn = page.getByTestId('btn-equip-sticker-M09');
     await expect(equipBtn).toBeVisible();
     await expect(equipBtn).toHaveText('Colocar na casa');
@@ -111,8 +118,15 @@ test.describe('W06 Parents Dashboard & Decor Collection E2E', () => {
     await expect(page.getByTestId('equipped-badge-sticker-M09')).toBeVisible();
     await expect(equipBtn).toHaveText('Remover da casa');
 
+    const skyBtn = page.getByTestId('btn-outfit-explorer-sky');
+    await skyBtn.click();
+    await expect(skyBtn).toHaveAttribute('aria-pressed', 'true');
+
     await page.reload();
+    await expect(page.getByTestId('decor-stage-canvas-wrap').locator('canvas')).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('equipped-badge-sticker-M09')).toBeVisible();
     await expect(page.getByTestId('btn-equip-sticker-M09')).toHaveText('Remover da casa');
+    await expect(page.getByTestId('btn-outfit-explorer-sky')).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
   });
 });

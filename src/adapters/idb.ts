@@ -210,6 +210,7 @@ export class AppIdbRepository {
     profileId: string;
     level?: LearnerLevel;
     nickname?: string;
+    avatarId?: string;
     settingsPatch: Partial<
       Pick<SettingsRecord, 'voiceVolume' | 'musicVolume' | 'sfxVolume' | 'reducedMotion' | 'support' | 'sessionMinutes' | 'timezone'>
     >;
@@ -230,6 +231,7 @@ export class AppIdbRepository {
         ...profile,
         level: params.level ?? profile.level,
         nickname: params.nickname !== undefined ? (params.nickname.trim() || undefined) : profile.nickname,
+        avatarId: params.avatarId ?? profile.avatarId,
       };
       if (!validateProfile(nextProfile)) {
         tx.abort();
