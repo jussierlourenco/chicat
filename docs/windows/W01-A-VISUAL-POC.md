@@ -1,5 +1,5 @@
 # WINDOW W01-A — Visual Quality & Animation POC
-Status: **em andamento** (`CR-02`, aprovada em `2026-12-14` para execução de 1 único quarto exemplar antes de qualquer expansão).
+Status: **FEITO** (`CR-02`, aprovada no iPad físico pelo responsável em `2026-12-15`: *"tudo certo, proximo"*).
 
 ## Objetivo
 Validar qualidade gráfica, separação em 5 camadas (*Interactive Dollhouse*), animação modular (respirar, piscar, andar, pular, dormir), portas/gavetas que abrem, objetos arrastáveis, iluminação, áudio `en-US` por objeto e desempenho (`60 FPS` alvo / `>= 30 FPS` piso) em **1 quarto exemplar (Quarto da Gatinha)**.
