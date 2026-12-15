@@ -16,9 +16,9 @@ Todos os caminhos abaixo são planejados; nenhuma implementação/teste de app e
 | FR-011 | W02 W06 | src/app/parents/settings/page.tsx, src/app/play/page.tsx, src/adapters/idb.ts | T-UI01 T-GAME03 | EV-W02-001 + EV-W06-001 (som, pistas, duração, reducedMotion persistidos e aplicados PASS) | feito |
 | FR-012 | W02 W06 | src/adapters/backup.ts, src/app/parents/backup/page.tsx | T-DATA02 T-DATA03 T-SEC02 | EV-W02-001 + EV-W06-001 (export/import/checksum/exclusão dupla e recuperação PASS) | feito |
 | FR-013 | W01 W02 W07 | public/sw.js, src/adapters/packCache.ts | T-OFF01..03 T-UPD01 | EV-W02-001 + EV-W05-001 + EV-W07-001 (SW offline play, cache recovery e v1→v2 WebKit/Chromium PASS; iPad físico pendente) | parcial |
-| FR-014 | W09 | futuro | a definir após CR | pendente | não iniciado |
-| FR-015 | W09 | futuro | RLS/sync a definir | pendente | não iniciado |
-| FR-016 | W09 | futuro | revisão de privacidade/POC | pendente | não iniciado |
+| FR-014 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: src/content/, src/app/parents/) | T-W09-01 | EV-W09-001 (plano Mundo 2 + reforço escolar documentado; implementação aguarda CR pós-W08) | planejado (W09) |
+| FR-015 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: Supabase RLS) | T-W09-02 | EV-W09-001 (threat model RLS/custo documentado; implementação aguarda CR) | planejado (W09) |
+| FR-016 | W09 | docs/W09-EXPANSION-PLAN.md (futuro: prática oral opcional local) | T-W09-03 | EV-W09-001 (restrição zero upload de voz documentada; implementação aguarda CR) | planejado (W09) |
 | BR-001 | W04 W05 W07 | src/app/play/page.tsx, src/content/mvpCatalog.ts | T-GAME03 T-CONT01 | EV-W05-001 + EV-W07-001 (20 missões sem penalidade/cronômetro, pausa/ajuda PASS; revisão pedagógica D06 pendente) | parcial |
 | BR-002 | W03 W04 | src/domain/learning/engine.ts, src/app/play/page.tsx | T-GAME03 T-LE05 | EV-W03-001 + EV-W05-001 (sessão, pausa e revisão até 8 itens integrados) | feito |
 | BR-003 | W03 | src/domain/learning/engine.ts | T-LE01..06 | EV-W03-001 (domínio apenas 1ª tentativa sem pista; assistido=prática PASS) | feito |

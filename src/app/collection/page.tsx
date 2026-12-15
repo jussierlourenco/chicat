@@ -60,8 +60,8 @@ export default function CollectionPage() {
   };
 
   const handleSelectAvatar = async (nextAvatarId: string) => {
-    setAvatarId(nextAvatarId);
     await service.setAvatarId(nextAvatarId);
+    setAvatarId(nextAvatarId);
   };
 
   const handleSpeakWord = useCallback(

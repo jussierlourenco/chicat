@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'lea-shell-v3';
+const SHELL_CACHE = 'lea-shell-v4';
 const SHELL_URLS = [
   '/',
   '/play/',
@@ -10,6 +10,14 @@ const SHELL_URLS = [
   '/manifest.webmanifest',
   '/art/home-hero.png',
   '/art/poc-w01a-shell.jpg',
+  '/art/poc-sprites/kitten-idle.png',
+  '/art/poc-sprites/kitten-sleep.png',
+  '/art/poc-sprites/explorer-girl.png',
+  '/art/rooms/shell-s01.jpg',
+  '/art/rooms/shell-s02.jpg',
+  '/art/rooms/shell-s03.jpg',
+  '/art/rooms/shell-s04.jpg',
+  '/art/rooms/shell-s05.jpg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
@@ -75,7 +83,13 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((response) => {
-        if (response && response.ok && (url.pathname.startsWith('/_next/') || url.pathname.startsWith('/icons/'))) {
+        if (
+          response &&
+          response.ok &&
+          (url.pathname.startsWith('/_next/') ||
+            url.pathname.startsWith('/icons/') ||
+            url.pathname.startsWith('/art/'))
+        ) {
           const copy = response.clone();
           caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
         }
