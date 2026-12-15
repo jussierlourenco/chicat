@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AppApplicationService, type AppBootState } from '@/application/appService';
 import { PinGatePanel } from '@/components/PinGatePanel';
 import type { ParentDashboardMetrics } from '@/domain/learning/dashboard';
+import type { SchoolWordRecord } from '@/domain/types';
 
 function formatActiveDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -17,17 +18,22 @@ export default function ParentsHubPage() {
   const [service] = useState(() => new AppApplicationService());
   const [boot, setBoot] = useState<AppBootState | null>(null);
   const [metrics, setMetrics] = useState<ParentDashboardMetrics | null>(null);
+  const [schoolWords, setSchoolWords] = useState<SchoolWordRecord[]>([]);
+  const [newWordEn, setNewWordEn] = useState('');
+  const [newWordPt, setNewWordPt] = useState('');
   const [unlocked, setUnlocked] = useState(false);
   const [wifiConfirmed, setWifiConfirmed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    const [snap, dash] = await Promise.all([
+    const [snap, dash, sw] = await Promise.all([
       service.bootstrap(),
       service.getDashboardMetrics(),
+      service.getSchoolWords(),
     ]);
     setBoot(snap);
     setMetrics(dash);
+    setSchoolWords(sw);
     setUnlocked(service.pinGate.isUnlocked());
   }, [service]);
 
@@ -35,9 +41,11 @@ export default function ParentsHubPage() {
     Promise.all([
       service.bootstrap(),
       service.getDashboardMetrics(),
-    ]).then(([snap, dash]) => {
+      service.getSchoolWords(),
+    ]).then(([snap, dash, sw]) => {
       setBoot(snap);
       setMetrics(dash);
+      setSchoolWords(sw);
       setUnlocked(service.pinGate.isUnlocked());
     });
   }, [service]);
@@ -242,6 +250,109 @@ export default function ParentsHubPage() {
             </button>
           )}
         </div>
+      </section>
+
+      <section className="rounded-2xl bg-white/95 p-6 border border-[#3C3433]/15 flex flex-col gap-4">
+        <div>
+          <h2 className="text-xl font-bold">Reforço Escolar (Palavras da Escola)</h2>
+          <p className="text-sm text-[#3C3433]/80">
+            Cadastre palavras em inglês que a criança está aprendendo na escola para aparecerem no modo de prática rápida em Jogar.
+          </p>
+        </div>
+
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            service.pinGate.touchActivity();
+            try {
+              const next = await service.addSchoolWord(newWordEn, newWordPt);
+              setSchoolWords(next);
+              setNewWordEn('');
+              setNewWordPt('');
+              setMessage('Palavra da escola salva localmente.');
+            } catch (err) {
+              setMessage(err instanceof Error ? err.message : 'Erro ao salvar palavra.');
+            }
+          }}
+        >
+          <label className="flex flex-col gap-1 text-xs font-semibold flex-1 min-w-[160px]">
+            Palavra em inglês
+            <input
+              type="text"
+              data-testid="school-word-en"
+              value={newWordEn}
+              onChange={(e) => setNewWordEn(e.target.value)}
+              placeholder="ex.: butterfly"
+              maxLength={32}
+              className="min-h-[44px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 text-sm"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold flex-1 min-w-[160px]">
+            Significado em português
+            <input
+              type="text"
+              data-testid="school-word-pt"
+              value={newWordPt}
+              onChange={(e) => setNewWordPt(e.target.value)}
+              placeholder="ex.: borboleta"
+              maxLength={48}
+              className="min-h-[44px] rounded-xl border border-[#3C3433]/25 bg-[#FFF8EE] px-3 text-sm"
+            />
+          </label>
+          <button
+            type="submit"
+            data-testid="btn-add-school-word"
+            className="min-h-[44px] rounded-xl bg-[#895447] px-5 py-2 text-sm font-bold text-white"
+          >
+            Adicionar palavra
+          </button>
+        </form>
+
+        {schoolWords.length === 0 ? (
+          <p className="text-sm text-[#3C3433]/75">Nenhuma palavra escolar cadastrada ainda.</p>
+        ) : (
+          <ul data-testid="school-words-list" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {schoolWords.map((sw) => (
+              <li
+                key={sw.id}
+                className="flex items-center justify-between gap-2 rounded-xl bg-[#FFF8EE] px-3.5 py-2.5 border border-[#895447]/20"
+              >
+                <div>
+                  <p className="font-bold text-sm">{sw.wordEn}</p>
+                  <p className="text-xs text-[#3C3433]/80">
+                    {sw.meaningPt} · praticada {sw.practicedCount}×
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={`Ouvir ${sw.wordEn}`}
+                    onClick={() => {
+                      service.audio.unlockByGesture();
+                      void service.audio.speakEnglish(sw.wordEn);
+                    }}
+                    className="min-h-[44px] min-w-[44px] rounded-lg bg-[#D7EAF4] px-3 text-xs font-bold"
+                  >
+                    Ouvir
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={`btn-remove-school-word-${sw.wordEn}`}
+                    onClick={async () => {
+                      service.pinGate.touchActivity();
+                      const next = await service.removeSchoolWord(sw.id);
+                      setSchoolWords(next);
+                    }}
+                    className="min-h-[44px] rounded-lg bg-white border border-[#3C3433]/20 px-3 text-xs font-semibold"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="rounded-2xl bg-[#FFF8EE] p-5 border border-[#3C3433]/15 text-sm flex flex-col gap-2">

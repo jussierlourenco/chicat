@@ -26,6 +26,7 @@ import type {
   PackVerificationResult,
   ProfileRecord,
   RunRecord,
+  SchoolWordRecord,
   SessionRecord,
   SettingsRecord,
 } from '@/domain/types';
@@ -306,5 +307,55 @@ export class AppApplicationService {
     await this.repo.deleteProfileAtomic();
     this.pinGate.lock();
     return true;
+  }
+
+  async getSchoolWords(): Promise<SchoolWordRecord[]> {
+    const raw = await this.repo.getMetadata('schoolWords');
+    if (typeof raw !== 'string') return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as SchoolWordRecord[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async addSchoolWord(wordEn: string, meaningPt: string): Promise<SchoolWordRecord[]> {
+    const cleanEn = wordEn.trim().toLowerCase().slice(0, 32);
+    const cleanPt = meaningPt.trim().slice(0, 48);
+    if (!cleanEn || !cleanPt) {
+      throw new Error('Preencha a palavra em inglês e o significado em português.');
+    }
+    const existing = await this.getSchoolWords();
+    const dedup = existing.filter((w) => w.wordEn.toLowerCase() !== cleanEn);
+    const next: SchoolWordRecord[] = [
+      {
+        id: `sw-${crypto.randomUUID().slice(0, 8)}`,
+        wordEn: cleanEn,
+        meaningPt: cleanPt,
+        practicedCount: 0,
+        createdAt: new Date().toISOString(),
+      },
+      ...dedup,
+    ].slice(0, 40);
+    await this.repo.setMetadata('schoolWords', JSON.stringify(next));
+    return next;
+  }
+
+  async removeSchoolWord(id: string): Promise<SchoolWordRecord[]> {
+    const existing = await this.getSchoolWords();
+    const next = existing.filter((w) => w.id !== id);
+    await this.repo.setMetadata('schoolWords', JSON.stringify(next));
+    return next;
+  }
+
+  async markSchoolWordPracticed(id: string): Promise<SchoolWordRecord[]> {
+    const existing = await this.getSchoolWords();
+    const nowIso = new Date().toISOString();
+    const next = existing.map((w) =>
+      w.id === id ? { ...w, practicedCount: w.practicedCount + 1, lastPracticedAt: nowIso } : w
+    );
+    await this.repo.setMetadata('schoolWords', JSON.stringify(next));
+    return next;
   }
 }

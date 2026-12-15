@@ -25,12 +25,16 @@ import {
   type DiagnosticResponse,
 } from '@/domain/diagnostic/diagnostic';
 import { buildSessionPlan } from '@/domain/learning/engine';
+import type { SchoolWordRecord } from '@/domain/types';
 
 export default function PlayHousePage() {
   const [service] = useState(() => new AppApplicationService());
   const [boot, setBoot] = useState<AppBootState | null>(null);
   const [completedMissions, setCompletedMissions] = useState<string[]>([]);
   const [dueReviews, setDueReviews] = useState<Array<{ template: ReviewTemplate }>>([]);
+  const [schoolWords, setSchoolWords] = useState<SchoolWordRecord[]>([]);
+  const [schoolPracticeMode, setSchoolPracticeMode] = useState(false);
+  const [schoolPracticeIndex, setSchoolPracticeIndex] = useState(0);
   const [selectedRoom, setSelectedRoom] = useState<SceneId>('S03');
   const [audio, setAudio] = useState<AudioMetrics>({
     unlocked: false,
@@ -62,14 +66,16 @@ export default function PlayHousePage() {
   const [reviewIndex, setReviewIndex] = useState(0);
 
   const reloadBoot = useCallback(async () => {
-    const [snap, doneIds, due] = await Promise.all([
+    const [snap, doneIds, due, sw] = await Promise.all([
       service.bootstrap(),
       service.getCompletedMissionIds(),
       service.getDueReviewTemplates(),
+      service.getSchoolWords(),
     ]);
     setBoot(snap);
     setCompletedMissions(doneIds);
     setDueReviews(due.map((d) => ({ template: d.template })));
+    setSchoolWords(sw);
     setAudio(service.audio.getMetrics());
   }, [service]);
 
@@ -85,10 +91,12 @@ export default function PlayHousePage() {
       service.bootstrap(),
       service.getCompletedMissionIds(),
       service.getDueReviewTemplates(),
-    ]).then(([state, doneIds, due]) => {
+      service.getSchoolWords(),
+    ]).then(([state, doneIds, due, sw]) => {
       setBoot(state);
       setCompletedMissions(doneIds);
       setDueReviews(due.map((d) => ({ template: d.template })));
+      setSchoolWords(sw);
       setSystemReducedMotion(Boolean(mediaQuery?.matches));
       setAudio(service.audio.getMetrics());
     });
@@ -379,6 +387,7 @@ export default function PlayHousePage() {
             onClick={() => {
               setDiagnosticMode((d) => !d);
               setReviewMode(false);
+              setSchoolPracticeMode(false);
               setDiagIndex(0);
               setDiagResponses([]);
               setDiagSummary(null);
@@ -387,6 +396,21 @@ export default function PlayHousePage() {
           >
             {diagnosticMode ? 'Voltar ao Mapa' : 'Diagnóstico Lúdico'}
           </button>
+          {schoolWords.length > 0 && (
+            <button
+              type="button"
+              data-testid="btn-open-school-practice"
+              onClick={() => {
+                setSchoolPracticeMode((m) => !m);
+                setDiagnosticMode(false);
+                setReviewMode(false);
+                setSchoolPracticeIndex(0);
+              }}
+              className="min-h-[48px] rounded-xl bg-[#EBC56D] px-4 py-2 text-sm font-bold text-[#3C3433] focus-visible:outline-3 focus-visible:outline-[#245B91]"
+            >
+              {schoolPracticeMode ? 'Voltar ao Mapa' : `Palavras da Escola (${schoolWords.length})`}
+            </button>
+          )}
           <span data-testid="play-active-pack" className="rounded-full bg-[#FFF8EE] px-3 py-1.5 text-sm font-semibold">
             Pack ativo: {packVersion}
           </span>
@@ -497,6 +521,81 @@ export default function PlayHousePage() {
                       className="min-h-[52px] min-w-[100px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold"
                     >
                       {opt.labelEn}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+      ) : schoolPracticeMode && schoolWords.length > 0 ? (
+        <section
+          data-testid="school-practice-panel"
+          className="rounded-2xl bg-white/95 p-6 border border-[#3C3433]/15 flex flex-col gap-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold">
+              Palavras da Escola ({schoolPracticeIndex + 1}/{schoolWords.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSchoolPracticeMode(false)}
+              className="min-h-[44px] rounded-xl bg-[#D7EAF4] px-4 py-2 font-semibold"
+            >
+              Fechar prática
+            </button>
+          </div>
+          {(() => {
+            const current = schoolWords[Math.min(schoolPracticeIndex, schoolWords.length - 1)];
+            const otherMeanings = schoolWords
+              .filter((w) => w.id !== current.id)
+              .map((w) => w.meaningPt);
+            const fallbacks = ['maçã', 'livro', 'estrela', 'sol'].filter((m) => m !== current.meaningPt);
+            const distractors = [...otherMeanings, ...fallbacks].slice(0, 2);
+            const options = [current.meaningPt, ...distractors].sort();
+            return (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-2xl font-bold text-[#895447]">{current.wordEn}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      service.audio.unlockByGesture();
+                      void service.audio.speakEnglish(current.wordEn);
+                    }}
+                    className="min-h-[44px] rounded-xl bg-[#D7EAF4] px-4 py-2 text-sm font-bold"
+                  >
+                    Ouvir em inglês
+                  </button>
+                </div>
+                <p className="text-sm text-[#3C3433]/80">Toque no significado correspondente:</p>
+                <div className="flex flex-wrap gap-3">
+                  {options.map((meaning) => (
+                    <button
+                      key={meaning}
+                      type="button"
+                      data-testid={`school-opt-${meaning}`}
+                      onClick={async () => {
+                        await service.audio.unlockByGesture();
+                        if (meaning === current.meaningPt) {
+                          const updated = await service.markSchoolWordPracticed(current.id);
+                          setSchoolWords(updated);
+                          setHappySignal((s) => s + 1);
+                          void service.audio.playSfx('happy');
+                          setStatusMsg(`Muito bem! "${current.wordEn}" = "${current.meaningPt}"!`);
+                          if (schoolPracticeIndex + 1 >= schoolWords.length) {
+                            setSchoolPracticeMode(false);
+                          } else {
+                            setSchoolPracticeIndex((i) => i + 1);
+                          }
+                        } else {
+                          void service.audio.playSfx('tap');
+                          setStatusMsg(`Quase! Ouça "${current.wordEn}" novamente e tente outro cartão.`);
+                        }
+                      }}
+                      className="min-h-[52px] min-w-[120px] rounded-xl bg-[#895447] px-5 py-3 text-white font-bold"
+                    >
+                      {meaning}
                     </button>
                   ))}
                 </div>

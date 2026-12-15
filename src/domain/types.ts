@@ -119,7 +119,7 @@ export interface RewardRecord {
 }
 
 export interface MetadataRecord {
-  key: 'activePack' | 'stagedPack' | 'schemaVersion' | 'engineVersion' | 'lastBackupAt';
+  key: 'activePack' | 'stagedPack' | 'schemaVersion' | 'engineVersion' | 'lastBackupAt' | 'schoolWords';
   value: string | number;
 }
 
@@ -189,3 +189,12 @@ export type CommitAttemptOutcome =
   | { status: 'committed'; attempt: AttemptRecord; run: RunRecord; completion?: CompletionRecord; reward?: RewardRecord }
   | { status: 'idempotent'; attempt: AttemptRecord; run: RunRecord }
   | { status: 'conflict'; reason: string };
+
+export interface SchoolWordRecord {
+  id: string;
+  wordEn: string;
+  meaningPt: string;
+  practicedCount: number;
+  createdAt: string;
+  lastPracticedAt?: string;
+}
