@@ -34,6 +34,7 @@ export class VisualPocScene extends Phaser.Scene {
 
   private explorerContainer?: Phaser.GameObjects.Container;
   private explorerImg?: Phaser.GameObjects.Image;
+  private activeCharacter: 'kitten' | 'girl' = 'kitten';
 
   private lampGlow?: Phaser.GameObjects.Ellipse;
   private nightOverlay?: Phaser.GameObjects.Rectangle;
@@ -89,8 +90,13 @@ export class VisualPocScene extends Phaser.Scene {
     bg.setInteractive();
     bg.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pointer.y >= 490) {
-        this.walkKittenTo(pointer.x, pointer.y);
-        this.markDiscovered('kitten-move', 'walk', 'pop', 'Gatinha caminhou pelo quarto');
+        if (this.activeCharacter === 'girl') {
+          this.walkExplorerTo(pointer.x, pointer.y - 35);
+          this.markDiscovered('explorer-anim', 'walk', 'pop', 'Exploradora caminhou pelo quarto');
+        } else {
+          this.walkKittenTo(pointer.x, pointer.y);
+          this.markDiscovered('kitten-move', 'walk', 'pop', 'Gatinha caminhou pelo quarto');
+        }
       }
     });
 
@@ -184,6 +190,7 @@ export class VisualPocScene extends Phaser.Scene {
       this.wardrobeOpenImg?.setVisible(this.drawerOpen);
       for (const item of this.drawerItems) {
         item.setVisible(this.drawerOpen);
+        if (item.input) item.input.enabled = this.drawerOpen;
       }
       this.markDiscovered(
         'drawer',
@@ -200,7 +207,8 @@ export class VisualPocScene extends Phaser.Scene {
     const expShadow = this.add.ellipse(0, 112, 92, 22, 0x3c3433, 0.18);
     this.explorerImg = this.add.image(0, 0, 'spr-explorer-girl');
     this.explorerContainer.add([expShadow, this.explorerImg]);
-    this.explorerContainer.setSize(115, 235).setInteractive({ useHandCursor: true });
+    this.explorerContainer.setSize(115, 235).setInteractive({ useHandCursor: true, draggable: true });
+    this.input.setDraggable(this.explorerContainer);
 
     if (!this.reducedMotion) {
       this.tweens.add({
@@ -213,12 +221,31 @@ export class VisualPocScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
       });
     }
-    this.explorerContainer.on('pointerdown', () => {
+
+    let explorerDragged = false;
+    this.explorerContainer.on('dragstart', () => {
+      explorerDragged = false;
+      this.activeCharacter = 'girl';
+      this.explorerContainer?.setDepth(35);
+    });
+    this.explorerContainer.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => {
+      explorerDragged = true;
+      this.explorerContainer?.setPosition(Phaser.Math.Clamp(dx, 90, 930), Phaser.Math.Clamp(dy, 230, 625));
+    });
+    this.explorerContainer.on('dragend', () => {
+      this.explorerContainer?.setDepth(18);
+      if (!explorerDragged || !this.explorerContainer) return;
+      this.walkExplorerTo(this.explorerContainer.x, Math.max(465, this.explorerContainer.y));
+      this.markDiscovered('explorer-anim', 'walk', 'pop', 'Exploradora se moveu pelo quarto!');
+    });
+    this.explorerContainer.on('pointerup', () => {
+      if (explorerDragged) return;
+      this.activeCharacter = 'girl';
       spawnFloatingParticles(this, this.explorerContainer!.x, this.explorerContainer!.y - 110, 'star', this.reducedMotion);
       if (!this.reducedMotion && this.explorerImg) {
         this.tweens.add({ targets: this.explorerImg, y: -18, duration: 180, yoyo: true, ease: 'Quad.easeOut' });
       }
-      this.markDiscovered('explorer-anim', 'hello', 'happy', 'Exploradora acenou com alegria!');
+      this.markDiscovered('explorer-anim', 'hello', 'happy', 'Exploradora selecionada! Arraste ou toque no chão para andar.');
     });
 
     // Gatinha ilustrada (sentada + dormindo enrolada + piscar automático + arrastável)
@@ -271,6 +298,7 @@ export class VisualPocScene extends Phaser.Scene {
     let kittenDragged = false;
     this.kittenContainer.on('dragstart', () => {
       kittenDragged = false;
+      this.activeCharacter = 'kitten';
       this.wakeKitten(true);
       this.kittenContainer?.setDepth(35);
     });
@@ -293,6 +321,7 @@ export class VisualPocScene extends Phaser.Scene {
     });
     this.kittenContainer.on('pointerup', () => {
       if (kittenDragged) return;
+      this.activeCharacter = 'kitten';
       if (this.kittenSleeping) {
         this.wakeKitten(false);
         this.markDiscovered('kitten-sleep', 'cat', 'meow', 'Gatinha acordou com carinho!');
@@ -311,6 +340,8 @@ export class VisualPocScene extends Phaser.Scene {
     const pillowShirt = this.createSpriteProp(885, 445, 'pillow', 'pillow', 'spr-pillow-shirt');
     book.setVisible(false);
     pillowShirt.setVisible(false);
+    if (book.input) book.input.enabled = false;
+    if (pillowShirt.input) pillowShirt.input.enabled = false;
     this.drawerItems.push(book, pillowShirt);
 
     this.fpsTimer = this.time.addEvent({
@@ -319,6 +350,38 @@ export class VisualPocScene extends Phaser.Scene {
       callback: () => this.emitTelemetry(),
     });
     this.emitTelemetry();
+  }
+
+  private walkExplorerTo(targetX: number, targetY: number): void {
+    if (!this.explorerContainer) return;
+    const nx = Phaser.Math.Clamp(targetX, 110, 914);
+    const ny = Phaser.Math.Clamp(targetY, 465, 625);
+    if (this.reducedMotion) {
+      this.explorerContainer.setPosition(nx, ny);
+      return;
+    }
+    const dist = Phaser.Math.Distance.Between(this.explorerContainer.x, this.explorerContainer.y, nx, ny);
+    const dur = Math.max(240, Math.min(680, Math.round(dist * 1.1)));
+    this.tweens.add({
+      targets: this.explorerContainer,
+      x: nx,
+      y: ny,
+      duration: dur,
+      ease: 'Sine.easeInOut',
+    });
+    if (this.explorerImg) {
+      this.tweens.add({
+        targets: this.explorerImg,
+        y: -12,
+        duration: 135,
+        yoyo: true,
+        repeat: Math.max(1, Math.floor(dur / 270)),
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          if (this.explorerImg) this.explorerImg.y = 0;
+        },
+      });
+    }
   }
 
   private walkKittenTo(targetX: number, targetY: number, onDone?: () => void): void {

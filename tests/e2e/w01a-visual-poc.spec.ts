@@ -34,6 +34,12 @@ test.describe('W01-A Visual Quality & Animation POC', () => {
       // Tap lamp (365/1024, 385/768) -> toggles lamp and speaks "lamp"
       await page.mouse.click(box.x + box.width * (365 / 1024), box.y + box.height * (385 / 768));
       await expect(page.getByTestId('poc-word')).toContainText('lamp');
+
+      // Tap explorer girl (475/1024, 515/768) -> selects girl, then tap open floor (460/1024, 680/768) -> walks!
+      await page.mouse.click(box.x + box.width * (475 / 1024), box.y + box.height * (515 / 768));
+      await expect(page.getByTestId('poc-word')).toContainText('hello');
+      await page.mouse.click(box.x + box.width * (460 / 1024), box.y + box.height * (680 / 768));
+      await expect(page.getByTestId('poc-word')).toContainText('walk');
     }
 
     const overflow = await page.evaluate(() => ({
