@@ -318,7 +318,113 @@ export class KittenRig {
     });
   }
 
+  private sleeping = false;
+  private sleepTimer?: Phaser.Time.TimerEvent;
+
+  isSleeping(): boolean {
+    return this.sleeping;
+  }
+
+  walkTo(targetX: number, targetY: number, onDone?: () => void): void {
+    this.wakeUp(true);
+    const nx = Phaser.Math.Clamp(targetX, 110, 914);
+    const ny = Phaser.Math.Clamp(targetY, 470, 665);
+    this.baseX = nx;
+    this.baseY = ny;
+    if (this.reducedMotion) {
+      this.root.setPosition(nx, ny);
+      onDone?.();
+      return;
+    }
+    const dist = Phaser.Math.Distance.Between(this.root.x, this.root.y, nx, ny);
+    const dur = Math.max(220, Math.min(700, Math.round(dist * 1.1)));
+    this.scene.tweens.add({
+      targets: this.root,
+      x: nx,
+      y: ny,
+      duration: dur,
+      ease: 'Sine.easeInOut',
+      onComplete: () => onDone?.(),
+    });
+    this.scene.tweens.add({
+      targets: this.bodyGroup,
+      y: -10,
+      duration: 120,
+      yoyo: true,
+      repeat: Math.max(1, Math.floor(dur / 240)),
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        this.bodyGroup.y = 0;
+      },
+    });
+  }
+
+  sleepAt(bedX: number, bedY: number): void {
+    this.sleeping = true;
+    this.sleepTimer?.remove(false);
+    this.baseX = bedX;
+    this.baseY = bedY;
+    this.openEyes.setVisible(false);
+    this.closedEyes.setVisible(true);
+    this.idleMouth.setVisible(true);
+    this.happyMouth.setVisible(false);
+    this.bodyGroup.setScale(1.06, 0.86);
+
+    if (this.reducedMotion) {
+      this.root.setPosition(bedX, bedY);
+      return;
+    }
+
+    this.scene.tweens.add({
+      targets: this.root,
+      x: bedX,
+      y: bedY,
+      duration: 380,
+      ease: 'Sine.easeInOut',
+    });
+
+    const emitZzz = () => {
+      if (!this.sleeping) return;
+      const zzz = this.scene.add
+        .text(this.root.x + 28, this.root.y - 82, 'Zzz', {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#245B91',
+        })
+        .setDepth(45);
+      this.scene.tweens.add({
+        targets: zzz,
+        y: zzz.y - 44,
+        x: zzz.x + 14,
+        alpha: 0,
+        duration: 1300,
+        ease: 'Cubic.easeOut',
+        onComplete: () => zzz.destroy(),
+      });
+    };
+    emitZzz();
+    this.sleepTimer = this.scene.time.addEvent({
+      delay: 1800,
+      loop: true,
+      callback: emitZzz,
+    });
+  }
+
+  wakeUp(silent = false): void {
+    if (!this.sleeping) return;
+    this.sleeping = false;
+    this.sleepTimer?.remove(false);
+    this.sleepTimer = undefined;
+    this.bodyGroup.setScale(1, 1);
+    this.setExpression('idle');
+    if (!silent) {
+      this.playHappy('heart');
+    }
+  }
+
   playMoveAndAct(targetX: number, targetY: number): void {
+    this.wakeUp(true);
     if (this.reducedMotion) {
       this.playHappy('star');
       return;
@@ -512,6 +618,25 @@ export class ExplorerRig {
         this.openEyes.setVisible(true);
         this.closedEyes.setVisible(false);
       },
+    });
+  }
+
+  walkTo(targetX: number, targetY: number): void {
+    const nx = Phaser.Math.Clamp(targetX, 110, 914);
+    const ny = Phaser.Math.Clamp(targetY, 470, 620);
+    this.baseY = ny;
+    if (this.reducedMotion) {
+      this.root.setPosition(nx, ny);
+      return;
+    }
+    const dist = Phaser.Math.Distance.Between(this.root.x, this.root.y, nx, ny);
+    const dur = Math.max(250, Math.min(720, Math.round(dist * 1.1)));
+    this.scene.tweens.add({
+      targets: this.root,
+      x: nx,
+      y: ny,
+      duration: dur,
+      ease: 'Sine.easeInOut',
     });
   }
 }

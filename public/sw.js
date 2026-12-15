@@ -1,13 +1,15 @@
-const SHELL_CACHE = 'lea-shell-v2';
+const SHELL_CACHE = 'lea-shell-v3';
 const SHELL_URLS = [
   '/',
   '/play/',
+  '/poc-visual/',
   '/collection/',
   '/parents/',
   '/parents/settings/',
   '/parents/backup/',
   '/manifest.webmanifest',
   '/art/home-hero.png',
+  '/art/poc-w01a-shell.jpg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',

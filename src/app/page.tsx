@@ -307,19 +307,27 @@ export default function HomePage() {
               </div>
             )}
 
-            <nav className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Menu principal">
+            <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Menu principal">
               <Link
                 href="/play/"
                 data-testid="nav-play"
-                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D97757] hover:bg-[#c86647] px-6 py-4 text-white text-xl font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D97757] hover:bg-[#c86647] px-5 py-4 text-white text-lg font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
                 <span aria-hidden="true">▶</span>
                 <span>{boot.activeRun ? 'Continuar Aventura' : "Let's Play!"}</span>
               </Link>
               <Link
+                href="/poc-visual/"
+                data-testid="nav-poc-visual"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FBE7B2] hover:bg-[#f5dc99] px-5 py-4 text-[#4A3728] text-lg font-extrabold shadow-sm border border-[#4A3728]/15 focus-visible:outline-3 focus-visible:outline-[#245B91]"
+              >
+                <span aria-hidden="true">★</span>
+                <span>Quarto Vivo (W01-A)</span>
+              </Link>
+              <Link
                 href="/collection/"
                 data-testid="nav-collection"
-                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D5E9D4] hover:bg-[#c3dfc2] px-6 py-4 text-[#3C3433] text-lg font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
+                className="min-h-[64px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D5E9D4] hover:bg-[#c3dfc2] px-5 py-4 text-[#3C3433] text-lg font-extrabold shadow-sm focus-visible:outline-3 focus-visible:outline-[#245B91]"
               >
                 <span aria-hidden="true">♡</span>
                 <span>Meu Cantinho &amp; Álbum</span>
