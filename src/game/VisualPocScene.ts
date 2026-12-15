@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { bakeTexture, ExplorerRig, KittenRig, spawnFloatingParticles } from './AvatarWorldRigs';
+import { spawnFloatingParticles } from './AvatarWorldRigs';
 
 export interface VisualPocTelemetry {
   fps: number;
@@ -19,23 +19,29 @@ export interface VisualPocBridge {
   onTelemetry: (data: VisualPocTelemetry) => void;
 }
 
-const OUTLINE = 0x4a3728;
-
 export class VisualPocScene extends Phaser.Scene {
   private bridge: VisualPocBridge;
   private reducedMotion: boolean;
-  private kittenRig?: KittenRig;
-  private explorerRig?: ExplorerRig;
+
+  private kittenContainer?: Phaser.GameObjects.Container;
+  private kittenIdleImg?: Phaser.GameObjects.Image;
+  private kittenSleepImg?: Phaser.GameObjects.Image;
+  private kittenBlinkG?: Phaser.GameObjects.Graphics;
+  private kittenBaseX = 590;
+  private kittenBaseY = 585;
+  private kittenSleeping = false;
+  private sleepTimer?: Phaser.Time.TimerEvent;
+
+  private explorerContainer?: Phaser.GameObjects.Container;
+  private explorerImg?: Phaser.GameObjects.Image;
 
   private lampGlow?: Phaser.GameObjects.Ellipse;
   private nightOverlay?: Phaser.GameObjects.Rectangle;
   private sunGlow?: Phaser.GameObjects.Polygon;
-  private butterfly?: Phaser.GameObjects.Image;
+  private butterfly?: Phaser.GameObjects.Text;
 
-  private windowClosedImg?: Phaser.GameObjects.Image;
-  private windowOpenImg?: Phaser.GameObjects.Image;
-  private drawerClosedImg?: Phaser.GameObjects.Image;
-  private drawerOpenImg?: Phaser.GameObjects.Image;
+  private wardrobeClosedImg?: Phaser.GameObjects.Image;
+  private wardrobeOpenImg?: Phaser.GameObjects.Image;
   private drawerItems: Phaser.GameObjects.Container[] = [];
 
   private drawerOpen = false;
@@ -45,6 +51,7 @@ export class VisualPocScene extends Phaser.Scene {
   private lastWordEn = 'bedroom';
   private lastActionPt = 'Quarto pronto! Toque ou arraste qualquer objeto.';
   private fpsTimer?: Phaser.Time.TimerEvent;
+  private blinkTimer?: Phaser.Time.TimerEvent;
 
   constructor(bridge: VisualPocBridge) {
     super({ key: 'VisualPocScene' });
@@ -54,6 +61,26 @@ export class VisualPocScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('poc-shell', '/art/poc-w01a-shell.jpg');
+    const sprites = [
+      'bed',
+      'nightstand',
+      'lamp',
+      'rug',
+      'wardrobe-closed',
+      'wardrobe-open',
+      'kitten-idle',
+      'kitten-sleep',
+      'explorer-girl',
+      'window',
+      'ball',
+      'milk',
+      'bowl',
+      'book',
+      'pillow-shirt',
+    ];
+    for (const s of sprites) {
+      this.load.image(`spr-${s}`, `/art/poc-sprites/${s}.png`);
+    }
   }
 
   create(): void {
@@ -62,95 +89,39 @@ export class VisualPocScene extends Phaser.Scene {
     bg.setInteractive();
     bg.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (pointer.y >= 490) {
-        this.kittenRig?.walkTo(pointer.x, pointer.y);
+        this.walkKittenTo(pointer.x, pointer.y);
         this.markDiscovered('kitten-move', 'walk', 'pop', 'Gatinha caminhou pelo quarto');
       }
     });
 
-    // Camada 1: Tapete & Janela com cortinas abre/fecha
-    const rugKey = bakeTexture(this, 'poc-rug', 380, 120, (g, cx, cy) => {
-      g.fillStyle(0xd5e9d4, 1);
-      g.lineStyle(4, OUTLINE, 0.9);
-      g.fillEllipse(cx, cy, 360, 100);
-      g.strokeEllipse(cx, cy, 360, 100);
-      g.lineStyle(3, 0xffffff, 0.7);
-      g.strokeEllipse(cx, cy, 300, 74);
-    });
-    this.add.image(512, 625, rugKey).setDepth(6);
+    // Camada 1: Tapete trançado & Janela ilustrada
+    this.add.image(520, 625, 'spr-rug').setDepth(6);
 
-    const winClosedKey = bakeTexture(this, 'poc-win-closed', 210, 190, (g, cx, cy) => {
-      g.fillStyle(0x9ecae8, 1);
-      g.lineStyle(5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 90, cy - 80, 180, 160, 14);
-      g.strokeRoundedRect(cx - 90, cy - 80, 180, 160, 14);
-      g.fillStyle(0xf6d6c8, 1);
-      g.fillRoundedRect(cx - 88, cy - 78, 86, 156, 8);
-      g.strokeRoundedRect(cx - 88, cy - 78, 86, 156, 8);
-      g.fillRoundedRect(cx + 2, cy - 78, 86, 156, 8);
-      g.strokeRoundedRect(cx + 2, cy - 78, 86, 156, 8);
-    });
-    const winOpenKey = bakeTexture(this, 'poc-win-open', 210, 190, (g, cx, cy) => {
-      g.fillStyle(0xb9e3f7, 1);
-      g.lineStyle(5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 90, cy - 80, 180, 160, 14);
-      g.strokeRoundedRect(cx - 90, cy - 80, 180, 160, 14);
-      // Clouds
-      g.fillStyle(0xffffff, 0.92);
-      g.fillCircle(cx - 20, cy - 25, 18);
-      g.fillCircle(cx + 2, cy - 28, 22);
-      g.fillCircle(cx + 24, cy - 22, 16);
-      // Window crossbars
-      g.lineStyle(4, OUTLINE, 1);
-      g.lineBetween(cx, cy - 80, cx, cy + 80);
-      g.lineBetween(cx - 90, cy, cx + 90, cy);
-      // Pulled curtains
-      g.fillStyle(0xf6d6c8, 1);
-      g.fillRoundedRect(cx - 96, cy - 84, 38, 168, 10);
-      g.strokeRoundedRect(cx - 96, cy - 84, 38, 168, 10);
-      g.fillRoundedRect(cx + 58, cy - 84, 38, 168, 10);
-      g.strokeRoundedRect(cx + 58, cy - 84, 38, 168, 10);
-    });
+    const windowImg = this.add.image(505, 195, 'spr-window').setDepth(8).setInteractive({ useHandCursor: true });
+    this.sunGlow = this.add
+      .polygon(
+        505,
+        365,
+        [
+          [-75, -95],
+          [75, -95],
+          [200, 195],
+          [-200, 195],
+        ],
+        0xfff3b0,
+        0.15
+      )
+      .setDepth(41);
 
-    this.windowClosedImg = this.add.image(505, 195, winClosedKey).setDepth(8).setVisible(false);
-    this.windowOpenImg = this.add.image(505, 195, winOpenKey).setDepth(8).setInteractive({ useHandCursor: true });
-    this.windowClosedImg.setInteractive({ useHandCursor: true });
-
-    const toggleWindow = () => {
-      this.windowOpen = !this.windowOpen;
-      this.windowOpenImg?.setVisible(this.windowOpen);
-      this.windowClosedImg?.setVisible(!this.windowOpen);
-      this.sunGlow?.setVisible(this.windowOpen);
-      this.butterfly?.setVisible(this.windowOpen);
-      spawnFloatingParticles(this, 505, 195, 'star', this.reducedMotion);
-      this.markDiscovered('lighting', 'window', 'pop', this.windowOpen ? 'Janela aberta com luz do dia' : 'Cortinas fechadas');
-    };
-    this.windowOpenImg.on('pointerdown', toggleWindow);
-    this.windowClosedImg.on('pointerdown', toggleWindow);
-
-    // Sunbeams & butterfly
-    this.sunGlow = this.add.polygon(505, 365, [
-      [-70, -90],
-      [70, -90],
-      [190, 190],
-      [-190, 190],
-    ], 0xfff3b0, 0.16).setDepth(41);
-
-    const bflyKey = bakeTexture(this, 'poc-butterfly', 34, 28, (g, cx, cy) => {
-      g.fillStyle(0xf3c65f, 1);
-      g.lineStyle(2.5, OUTLINE, 1);
-      g.fillEllipse(cx - 8, cy - 2, 14, 18);
-      g.strokeEllipse(cx - 8, cy - 2, 14, 18);
-      g.fillEllipse(cx + 8, cy - 2, 14, 18);
-      g.strokeEllipse(cx + 8, cy - 2, 14, 18);
-      g.fillStyle(OUTLINE, 1);
-      g.fillRoundedRect(cx - 2, cy - 8, 4, 16, 2);
-    });
-    this.butterfly = this.add.image(490, 185, bflyKey).setDepth(42);
+    this.butterfly = this.add
+      .text(495, 165, '🦋', { fontSize: '26px' })
+      .setOrigin(0.5)
+      .setDepth(42);
     if (!this.reducedMotion) {
       this.tweens.add({
         targets: this.butterfly,
         x: 535,
-        y: 165,
+        y: 145,
         duration: 1800,
         yoyo: true,
         repeat: -1,
@@ -158,214 +129,190 @@ export class VisualPocScene extends Phaser.Scene {
       });
     }
 
-    // Camada 2: Cama aconchegante (zona de sono da gatinha)
-    const bedKey = bakeTexture(this, 'poc-bed', 290, 190, (g, cx, cy) => {
-      g.fillStyle(0xb98b73, 1);
-      g.lineStyle(4, OUTLINE, 1);
-      // Headboard & footboard
-      g.fillRoundedRect(cx - 132, cy - 75, 28, 145, 10);
-      g.strokeRoundedRect(cx - 132, cy - 75, 28, 145, 10);
-      g.fillRoundedRect(cx + 104, cy - 35, 24, 105, 10);
-      g.strokeRoundedRect(cx + 104, cy - 35, 24, 105, 10);
-      // Mattress
-      g.fillStyle(0xfffaf2, 1);
-      g.fillRoundedRect(cx - 110, cy - 18, 220, 62, 14);
-      g.strokeRoundedRect(cx - 110, cy - 18, 220, 62, 14);
-      // Peach pastel quilt
-      g.fillStyle(0xf6c6b8, 1);
-      g.fillRoundedRect(cx - 40, cy - 20, 152, 66, 16);
-      g.strokeRoundedRect(cx - 40, cy - 20, 152, 66, 16);
+    windowImg.on('pointerdown', () => {
+      this.windowOpen = !this.windowOpen;
+      this.sunGlow?.setVisible(this.windowOpen);
+      this.butterfly?.setVisible(this.windowOpen);
+      windowImg.setAlpha(this.windowOpen ? 1 : 0.72);
+      if (!this.reducedMotion) {
+        this.tweens.add({ targets: windowImg, scaleX: 1.05, scaleY: 0.96, duration: 90, yoyo: true });
+      }
+      spawnFloatingParticles(this, 505, 195, 'star', this.reducedMotion);
+      this.markDiscovered('lighting', 'window', 'pop', this.windowOpen ? 'Luz natural aberta na janela' : 'Modo entardecer na janela');
     });
-    const bedImg = this.add.image(185, 505, bedKey).setDepth(12).setInteractive({ useHandCursor: true });
+
+    // Camada 2: Cama aconchegante + Mesa de cabeceira + Luminária estrela
+    const bedImg = this.add.image(175, 495, 'spr-bed').setDepth(12).setInteractive({ useHandCursor: true });
     bedImg.on('pointerdown', () => {
+      if (!this.reducedMotion) {
+        this.tweens.add({ targets: bedImg, scaleY: 0.97, duration: 85, yoyo: true });
+      }
       this.markDiscovered('layers', 'bed', 'pop', 'Cama pronta — arraste a gatinha para dormir!');
     });
 
-    // Mesa de cabeceira + Luminária clicável
-    const tableKey = bakeTexture(this, 'poc-nightstand', 120, 110, (g, cx, cy) => {
-      g.fillStyle(0xd9b38c, 1);
-      g.lineStyle(4, OUTLINE, 1);
-      g.fillRoundedRect(cx - 48, cy - 40, 96, 80, 12);
-      g.strokeRoundedRect(cx - 48, cy - 40, 96, 80, 12);
-      g.fillStyle(0xfbe7b2, 1);
-      g.fillCircle(cx, cy, 7);
-      g.strokeCircle(cx, cy, 7);
-    });
-    this.add.image(385, 490, tableKey).setDepth(12);
+    this.add.image(380, 505, 'spr-nightstand').setDepth(12);
 
-    const lampKey = bakeTexture(this, 'poc-lamp', 84, 100, (g, cx, cy) => {
-      g.fillStyle(0x895447, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 18, cy + 28, 36, 12, 6);
-      g.strokeRoundedRect(cx - 18, cy + 28, 36, 12, 6);
-      g.fillRect(cx - 5, cy + 2, 10, 28);
-      g.fillStyle(0xfbe7b2, 1);
-      g.fillTriangle(cx - 32, cy + 4, cx + 32, cy + 4, cx + 18, cy - 32);
-      g.fillTriangle(cx - 32, cy + 4, cx + 18, cy - 32, cx - 18, cy - 32);
-      g.strokeRoundedRect(cx - 26, cy - 32, 52, 36, 8);
-    });
     this.nightOverlay = this.add.rectangle(512, 384, 1024, 768, 0x24304d, 0.22).setDepth(39).setVisible(false);
-    this.lampGlow = this.add.ellipse(365, 395, 230, 210, 0xfbe7b2, 0.28).setDepth(40).setVisible(true);
-    const lampImg = this.add.image(365, 385, lampKey).setDepth(15).setInteractive({ useHandCursor: true });
+    this.lampGlow = this.add.ellipse(380, 385, 240, 220, 0xfbe7b2, 0.28).setDepth(40).setVisible(true);
+    const lampImg = this.add.image(380, 385, 'spr-lamp').setDepth(15).setInteractive({ useHandCursor: true });
     lampImg.on('pointerdown', () => {
       this.lampOn = !this.lampOn;
       this.lampGlow?.setVisible(this.lampOn);
       this.nightOverlay?.setVisible(!this.lampOn);
-      spawnFloatingParticles(this, 365, 360, 'star', this.reducedMotion);
-      this.markDiscovered('lighting', 'lamp', 'pop', this.lampOn ? 'Luminária acesa' : 'Luminária apagada');
+      lampImg.setAlpha(this.lampOn ? 1 : 0.78);
+      if (!this.reducedMotion) {
+        this.tweens.add({ targets: lampImg, scaleX: 1.1, scaleY: 0.92, duration: 90, yoyo: true });
+      }
+      spawnFloatingParticles(this, 380, 355, 'star', this.reducedMotion);
+      this.markDiscovered('lighting', 'lamp', 'pop', this.lampOn ? 'Luminária estrela acesa!' : 'Luminária estrela apagada');
     });
 
-    // Armário / Gaveteiro com gaveta abre e fecha revelando livro & camiseta
-    const drawerClosedKey = bakeTexture(this, 'poc-drawer-closed', 210, 260, (g, cx, cy) => {
-      g.fillStyle(0xf5e2c8, 1);
-      g.lineStyle(4, OUTLINE, 1);
-      g.fillRoundedRect(cx - 88, cy - 115, 176, 230, 16);
-      g.strokeRoundedRect(cx - 88, cy - 115, 176, 230, 16);
-      // Top cabinet door
-      g.fillStyle(0xd7eaf4, 1);
-      g.fillRoundedRect(cx - 72, cy - 96, 144, 110, 10);
-      g.strokeRoundedRect(cx - 72, cy - 96, 144, 110, 10);
-      // Bottom drawer
-      g.fillStyle(0xf6d6c8, 1);
-      g.fillRoundedRect(cx - 72, cy + 28, 144, 68, 10);
-      g.strokeRoundedRect(cx - 72, cy + 28, 144, 68, 10);
-      g.fillStyle(OUTLINE, 1);
-      g.fillCircle(cx, cy - 42, 7);
-      g.fillCircle(cx, cy + 62, 7);
-    });
-    const drawerOpenKey = bakeTexture(this, 'poc-drawer-open', 210, 260, (g, cx, cy) => {
-      g.fillStyle(0xf5e2c8, 1);
-      g.lineStyle(4, OUTLINE, 1);
-      g.fillRoundedRect(cx - 88, cy - 115, 176, 230, 16);
-      g.strokeRoundedRect(cx - 88, cy - 115, 176, 230, 16);
-      // Open dark interior shelves
-      g.fillStyle(0x7c6052, 1);
-      g.fillRoundedRect(cx - 72, cy - 96, 144, 110, 8);
-      g.fillRoundedRect(cx - 72, cy + 28, 144, 68, 8);
-      // Swung door edge
-      g.fillStyle(0xd7eaf4, 1);
-      g.fillRoundedRect(cx + 68, cy - 96, 26, 110, 6);
-      g.strokeRoundedRect(cx + 68, cy - 96, 26, 110, 6);
-    });
-
-    this.drawerClosedImg = this.add.image(855, 420, drawerClosedKey).setDepth(12).setInteractive({ useHandCursor: true });
-    this.drawerOpenImg = this.add.image(855, 420, drawerOpenKey).setDepth(12).setVisible(false).setInteractive({ useHandCursor: true });
+    // Armário abre e fecha revelando livro & roupa
+    this.wardrobeClosedImg = this.add
+      .image(855, 425, 'spr-wardrobe-closed')
+      .setDepth(12)
+      .setInteractive({ useHandCursor: true });
+    this.wardrobeOpenImg = this.add
+      .image(855, 425, 'spr-wardrobe-open')
+      .setDepth(12)
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true });
 
     const toggleDrawer = () => {
       this.drawerOpen = !this.drawerOpen;
-      this.drawerClosedImg?.setVisible(!this.drawerOpen);
-      this.drawerOpenImg?.setVisible(this.drawerOpen);
+      this.wardrobeClosedImg?.setVisible(!this.drawerOpen);
+      this.wardrobeOpenImg?.setVisible(this.drawerOpen);
       for (const item of this.drawerItems) {
         item.setVisible(this.drawerOpen);
       }
-      this.markDiscovered('drawer', this.drawerOpen ? 'open' : 'drawer', 'pop', this.drawerOpen ? 'Armário aberto! Pegue os itens dentro' : 'Armário fechado');
+      this.markDiscovered(
+        'drawer',
+        this.drawerOpen ? 'open' : 'drawer',
+        'pop',
+        this.drawerOpen ? 'Armário aberto! Pegue o livro e a roupinha' : 'Armário fechado'
+      );
     };
-    this.drawerClosedImg.on('pointerdown', toggleDrawer);
-    this.drawerOpenImg.on('pointerdown', toggleDrawer);
+    this.wardrobeClosedImg.on('pointerdown', toggleDrawer);
+    this.wardrobeOpenImg.on('pointerdown', toggleDrawer);
 
-    // Camada 3: Personagens articulados (Explorer + Gatinha arrastável!)
-    this.explorerRig = new ExplorerRig(this, 470, 520, this.bridge.avatarId, this.reducedMotion);
-    this.explorerRig.onTap(() => {
-      this.explorerRig?.playCelebrate();
-      this.markDiscovered('explorer-anim', 'hello', 'happy', 'Exploradora acenou!');
+    // Camada 3: Personagens ilustrados com animação viva (respirar, piscar, andar, pular, dormir)
+    this.explorerContainer = this.add.container(475, 515).setDepth(18);
+    const expShadow = this.add.ellipse(0, 112, 92, 22, 0x3c3433, 0.18);
+    this.explorerImg = this.add.image(0, 0, 'spr-explorer-girl');
+    this.explorerContainer.add([expShadow, this.explorerImg]);
+    this.explorerContainer.setSize(115, 235).setInteractive({ useHandCursor: true });
+
+    if (!this.reducedMotion) {
+      this.tweens.add({
+        targets: this.explorerImg,
+        scaleY: 1.028,
+        scaleX: 0.99,
+        duration: 1450,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
+    this.explorerContainer.on('pointerdown', () => {
+      spawnFloatingParticles(this, this.explorerContainer!.x, this.explorerContainer!.y - 110, 'star', this.reducedMotion);
+      if (!this.reducedMotion && this.explorerImg) {
+        this.tweens.add({ targets: this.explorerImg, y: -18, duration: 180, yoyo: true, ease: 'Quad.easeOut' });
+      }
+      this.markDiscovered('explorer-anim', 'hello', 'happy', 'Exploradora acenou com alegria!');
     });
 
-    this.kittenRig = new KittenRig(this, 610, 580, this.reducedMotion);
-    this.input.setDraggable(this.kittenRig.root);
+    // Gatinha ilustrada (sentada + dormindo enrolada + piscar automático + arrastável)
+    this.kittenContainer = this.add.container(this.kittenBaseX, this.kittenBaseY).setDepth(20);
+    const kitShadow = this.add.ellipse(0, 76, 118, 26, 0x3c3433, 0.2);
+    this.kittenIdleImg = this.add.image(0, 0, 'spr-kitten-idle');
+    this.kittenSleepImg = this.add.image(0, 16, 'spr-kitten-sleep').setVisible(false);
+
+    // Pálpebras suaves posicionadas sobre os olhos da gatinha para piscar natural
+    this.kittenBlinkG = this.add.graphics();
+    this.kittenBlinkG.fillStyle(0xf2ead7, 1);
+    this.kittenBlinkG.fillEllipse(-21, -24, 24, 20);
+    this.kittenBlinkG.fillEllipse(18, -24, 24, 20);
+    this.kittenBlinkG.lineStyle(3, 0x4a3728, 1);
+    this.kittenBlinkG.beginPath();
+    this.kittenBlinkG.arc(-21, -22, 9, Math.PI, Math.PI * 2, false);
+    this.kittenBlinkG.strokePath();
+    this.kittenBlinkG.beginPath();
+    this.kittenBlinkG.arc(18, -22, 9, Math.PI, Math.PI * 2, false);
+    this.kittenBlinkG.strokePath();
+    this.kittenBlinkG.setVisible(false);
+
+    this.kittenContainer.add([kitShadow, this.kittenIdleImg, this.kittenSleepImg, this.kittenBlinkG]);
+    this.kittenContainer.setSize(145, 165).setInteractive({ useHandCursor: true, draggable: true });
+    this.input.setDraggable(this.kittenContainer);
+
+    if (!this.reducedMotion) {
+      this.tweens.add({
+        targets: this.kittenIdleImg,
+        scaleY: 1.038,
+        scaleX: 0.985,
+        duration: 1300,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+      this.blinkTimer = this.time.addEvent({
+        delay: 3200,
+        loop: true,
+        callback: () => {
+          if (this.kittenSleeping || !this.kittenBlinkG) return;
+          this.kittenBlinkG.setVisible(true);
+          this.time.delayedCall(150, () => {
+            if (!this.kittenSleeping) this.kittenBlinkG?.setVisible(false);
+          });
+        },
+      });
+    }
 
     let kittenDragged = false;
-    this.kittenRig.root.on('dragstart', () => {
+    this.kittenContainer.on('dragstart', () => {
       kittenDragged = false;
-      this.kittenRig?.wakeUp(true);
-      this.kittenRig?.root.setDepth(35);
+      this.wakeKitten(true);
+      this.kittenContainer?.setDepth(35);
     });
-    this.kittenRig.root.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => {
+    this.kittenContainer.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => {
       kittenDragged = true;
-      this.kittenRig?.root.setPosition(Phaser.Math.Clamp(dx, 90, 930), Phaser.Math.Clamp(dy, 250, 680));
+      this.kittenContainer?.setPosition(Phaser.Math.Clamp(dx, 90, 930), Phaser.Math.Clamp(dy, 250, 680));
     });
-    this.kittenRig.root.on('dragend', () => {
-      this.kittenRig?.root.setDepth(20);
-      if (!kittenDragged || !this.kittenRig) return;
-      const kx = this.kittenRig.root.x;
-      const ky = this.kittenRig.root.y;
-      if (kx < 320 && ky > 380 && ky < 600) {
-        this.kittenRig.sleepAt(195, 485);
-        this.markDiscovered('kitten-sleep', 'sleep', 'meow', 'Gatinha dormindo na cama (Zzz)');
+    this.kittenContainer.on('dragend', () => {
+      this.kittenContainer?.setDepth(20);
+      if (!kittenDragged || !this.kittenContainer) return;
+      const kx = this.kittenContainer.x;
+      const ky = this.kittenContainer.y;
+      if (kx < 310 && ky > 370 && ky < 610) {
+        this.sleepKittenAt(175, 470);
+        this.markDiscovered('kitten-sleep', 'sleep', 'meow', 'Gatinha dormindo enroladinha na cama (Zzz)');
       } else {
-        this.kittenRig.walkTo(kx, Math.max(510, ky));
-        this.markDiscovered('kitten-move', 'jump', 'meow', 'Gatinha pulou no quarto!');
+        this.walkKittenTo(kx, Math.max(515, ky));
+        this.markDiscovered('kitten-move', 'jump', 'meow', 'Gatinha pulou feliz pelo quarto!');
       }
     });
-    this.kittenRig.onTap(() => {
+    this.kittenContainer.on('pointerup', () => {
       if (kittenDragged) return;
-      if (this.kittenRig?.isSleeping()) {
-        this.kittenRig.wakeUp(false);
-        this.markDiscovered('kitten-sleep', 'cat', 'meow', 'Gatinha acordou feliz!');
+      if (this.kittenSleeping) {
+        this.wakeKitten(false);
+        this.markDiscovered('kitten-sleep', 'cat', 'meow', 'Gatinha acordou com carinho!');
       } else {
-        this.kittenRig?.playHappy('heart');
+        this.playKittenHappy('heart');
         this.markDiscovered('kitten-idle', 'cat', 'meow', 'Carinho na gatinha!');
       }
     });
 
-    // Camada 4: Objetos arrastáveis livres + escondidos dentro do armário
-    const pillow = this.createProp(145, 470, 'pillow', 'pillow', (g, cx, cy) => {
-      g.fillStyle(0xfffaf2, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 28, cy - 18, 56, 36, 14);
-      g.strokeRoundedRect(cx - 28, cy - 18, 56, 36, 14);
-    });
-    pillow.setDepth(27);
+    // Camada 4: Objetos ilustrados arrastáveis
+    this.createSpriteProp(740, 620, 'ball', 'ball', 'spr-ball');
+    this.createSpriteProp(695, 650, 'bowl', 'bowl', 'spr-bowl');
+    this.createSpriteProp(430, 465, 'milk', 'milk', 'spr-milk');
 
-    this.createProp(735, 625, 'ball', 'ball', (g, cx, cy) => {
-      g.fillStyle(0xf27d8b, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillCircle(cx, cy, 24);
-      g.strokeCircle(cx, cy, 24);
-      g.fillStyle(0xf3c65f, 1);
-      g.fillCircle(cx - 6, cy - 6, 8);
-    });
-
-    this.createProp(685, 645, 'bowl', 'bowl', (g, cx, cy) => {
-      g.fillStyle(0xf6b8b8, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 32, cy - 10, 64, 26, 12);
-      g.strokeRoundedRect(cx - 32, cy - 10, 64, 26, 12);
-      g.fillStyle(0xfffaf2, 1);
-      g.fillEllipse(cx, cy - 6, 50, 12);
-    });
-
-    this.createProp(435, 470, 'milk', 'milk', (g, cx, cy) => {
-      g.fillStyle(0xe8f6fc, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 15, cy - 22, 30, 48, 8);
-      g.strokeRoundedRect(cx - 15, cy - 22, 30, 48, 8);
-      g.fillStyle(0xffffff, 1);
-      g.fillRoundedRect(cx - 12, cy - 4, 24, 24, 5);
-      g.fillStyle(0x9ecae8, 1);
-      g.fillRoundedRect(cx - 10, cy - 30, 20, 10, 4);
-      g.strokeRoundedRect(cx - 10, cy - 30, 20, 10, 4);
-    });
-
-    const book = this.createProp(825, 365, 'book', 'book', (g, cx, cy) => {
-      g.fillStyle(0x9ecae8, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 22, cy - 24, 44, 48, 6);
-      g.strokeRoundedRect(cx - 22, cy - 24, 44, 48, 6);
-      g.fillStyle(0xf3c65f, 1);
-      g.fillCircle(cx, cy, 8);
-    });
+    const book = this.createSpriteProp(830, 355, 'book', 'book', 'spr-book');
+    const pillowShirt = this.createSpriteProp(885, 445, 'pillow', 'pillow', 'spr-pillow-shirt');
     book.setVisible(false);
+    pillowShirt.setVisible(false);
+    this.drawerItems.push(book, pillowShirt);
 
-    const shirt = this.createProp(885, 475, 'shirt', 'shirt', (g, cx, cy) => {
-      g.fillStyle(0xf6b8b8, 1);
-      g.lineStyle(3.5, OUTLINE, 1);
-      g.fillRoundedRect(cx - 22, cy - 18, 44, 40, 8);
-      g.strokeRoundedRect(cx - 22, cy - 18, 44, 40, 8);
-    });
-    shirt.setVisible(false);
-    this.drawerItems.push(book, shirt);
-
-    // Telemetria FPS (critério 10)
     this.fpsTimer = this.time.addEvent({
       delay: 450,
       loop: true,
@@ -374,18 +321,139 @@ export class VisualPocScene extends Phaser.Scene {
     this.emitTelemetry();
   }
 
-  private createProp(
+  private walkKittenTo(targetX: number, targetY: number, onDone?: () => void): void {
+    this.wakeKitten(true);
+    if (!this.kittenContainer) return;
+    const nx = Phaser.Math.Clamp(targetX, 110, 914);
+    const ny = Phaser.Math.Clamp(targetY, 475, 660);
+    this.kittenBaseX = nx;
+    this.kittenBaseY = ny;
+
+    if (this.reducedMotion) {
+      this.kittenContainer.setPosition(nx, ny);
+      onDone?.();
+      return;
+    }
+
+    const dist = Phaser.Math.Distance.Between(this.kittenContainer.x, this.kittenContainer.y, nx, ny);
+    const dur = Math.max(240, Math.min(680, Math.round(dist * 1.1)));
+    this.tweens.add({
+      targets: this.kittenContainer,
+      x: nx,
+      y: ny,
+      duration: dur,
+      ease: 'Sine.easeInOut',
+      onComplete: () => onDone?.(),
+    });
+    if (this.kittenIdleImg) {
+      this.tweens.add({
+        targets: this.kittenIdleImg,
+        y: -14,
+        duration: 130,
+        yoyo: true,
+        repeat: Math.max(1, Math.floor(dur / 260)),
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          if (this.kittenIdleImg) this.kittenIdleImg.y = 0;
+        },
+      });
+    }
+  }
+
+  private playKittenHappy(kind: 'heart' | 'star' | 'drop'): void {
+    if (!this.kittenContainer) return;
+    spawnFloatingParticles(this, this.kittenContainer.x, this.kittenContainer.y - 90, kind, this.reducedMotion);
+    if (this.reducedMotion || !this.kittenIdleImg) return;
+    this.tweens.add({
+      targets: this.kittenIdleImg,
+      scaleX: 1.14,
+      scaleY: 0.88,
+      duration: 100,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+    this.tweens.add({
+      targets: this.kittenContainer,
+      y: this.kittenBaseY - 28,
+      duration: 190,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+    });
+  }
+
+  private sleepKittenAt(bedX: number, bedY: number): void {
+    this.kittenSleeping = true;
+    this.sleepTimer?.remove(false);
+    this.kittenBaseX = bedX;
+    this.kittenBaseY = bedY;
+    this.kittenIdleImg?.setVisible(false);
+    this.kittenBlinkG?.setVisible(false);
+    this.kittenSleepImg?.setVisible(true);
+
+    if (this.reducedMotion) {
+      this.kittenContainer?.setPosition(bedX, bedY);
+      return;
+    }
+
+    this.tweens.add({
+      targets: this.kittenContainer,
+      x: bedX,
+      y: bedY,
+      duration: 360,
+      ease: 'Sine.easeInOut',
+    });
+
+    const emitZzz = () => {
+      if (!this.kittenSleeping || !this.kittenContainer) return;
+      const zzz = this.add
+        .text(this.kittenContainer.x + 36, this.kittenContainer.y - 54, 'Zzz', {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '22px',
+          fontStyle: 'bold',
+          color: '#245B91',
+        })
+        .setDepth(45);
+      this.tweens.add({
+        targets: zzz,
+        y: zzz.y - 44,
+        x: zzz.x + 14,
+        alpha: 0,
+        duration: 1300,
+        ease: 'Cubic.easeOut',
+        onComplete: () => zzz.destroy(),
+      });
+    };
+    emitZzz();
+    this.sleepTimer = this.time.addEvent({
+      delay: 1800,
+      loop: true,
+      callback: emitZzz,
+    });
+  }
+
+  private wakeKitten(silent: boolean): void {
+    if (!this.kittenSleeping) return;
+    this.kittenSleeping = false;
+    this.sleepTimer?.remove(false);
+    this.sleepTimer = undefined;
+    this.kittenSleepImg?.setVisible(false);
+    this.kittenIdleImg?.setVisible(true);
+    if (!silent) {
+      this.playKittenHappy('heart');
+    }
+  }
+
+  private createSpriteProp(
     x: number,
     y: number,
     id: string,
     wordEn: string,
-    drawFn: (g: Phaser.GameObjects.Graphics, cx: number, cy: number) => void
+    textureKey: string
   ): Phaser.GameObjects.Container {
     const c = this.add.container(x, y).setDepth(28);
-    const key = bakeTexture(this, `poc-prop-${id}`, 84, 84, drawFn);
-    const img = this.add.image(0, 0, key);
+    const img = this.add.image(0, 0, textureKey);
     const label = this.add
-      .text(0, 32, wordEn, {
+      .text(0, Math.round(img.height / 2) + 10, wordEn, {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '13px',
         fontStyle: 'bold',
@@ -395,7 +463,7 @@ export class VisualPocScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     c.add([img, label]);
-    c.setSize(76, 76);
+    c.setSize(Math.max(72, img.width), Math.max(72, img.height));
     c.setInteractive({ useHandCursor: true, draggable: true });
     this.input.setDraggable(c);
 
@@ -404,7 +472,7 @@ export class VisualPocScene extends Phaser.Scene {
       moved = false;
       c.setDepth(35);
       if (!this.reducedMotion) {
-        this.tweens.add({ targets: c, scaleX: 1.15, scaleY: 1.15, duration: 80 });
+        this.tweens.add({ targets: c, scaleX: 1.14, scaleY: 1.14, duration: 80 });
       }
     });
     c.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => {
@@ -417,17 +485,21 @@ export class VisualPocScene extends Phaser.Scene {
       if (!moved) return;
 
       const nearKitten =
-        this.kittenRig &&
-        Phaser.Math.Distance.Between(c.x, c.y, this.kittenRig.root.x, this.kittenRig.root.y) < 140;
+        this.kittenContainer &&
+        Phaser.Math.Distance.Between(c.x, c.y, this.kittenContainer.x, this.kittenContainer.y) < 145;
 
       if (id === 'milk' && nearKitten) {
-        this.kittenRig?.playMoveAndAct(c.x, c.y);
+        this.playKittenHappy('drop');
         this.markDiscovered('object-interaction', 'milk', 'drink', 'Gatinha bebeu leite!');
       } else if (id === 'ball') {
-        this.kittenRig?.walkTo(c.x - 50, Math.max(520, c.y), () => this.kittenRig?.playHappy('star'));
+        this.walkKittenTo(c.x - 55, Math.max(520, c.y), () => this.playKittenHappy('star'));
         this.markDiscovered('object-interaction', 'ball', 'pop', 'Gatinha brincou com a bola!');
-      } else if (id === 'shirt' && this.explorerRig && Phaser.Math.Distance.Between(c.x, c.y, this.explorerRig.root.x, this.explorerRig.root.y) < 150) {
-        this.explorerRig.playCelebrate();
+      } else if (
+        id === 'pillow' &&
+        this.explorerContainer &&
+        Phaser.Math.Distance.Between(c.x, c.y, this.explorerContainer.x, this.explorerContainer.y) < 145
+      ) {
+        spawnFloatingParticles(this, this.explorerContainer.x, this.explorerContainer.y - 110, 'star', this.reducedMotion);
         this.markDiscovered('explorer-anim', 'shirt', 'happy', 'Exploradora experimentou a roupa!');
       } else {
         this.markDiscovered('drag', wordEn, 'pop', `Objeto ${wordEn} movido!`);
@@ -436,13 +508,13 @@ export class VisualPocScene extends Phaser.Scene {
     c.on('pointerup', () => {
       if (moved) return;
       if (!this.reducedMotion) {
-        this.tweens.add({ targets: c, scaleX: 1.16, scaleY: 0.86, duration: 90, yoyo: true });
+        this.tweens.add({ targets: c, scaleX: 1.16, scaleY: 0.88, duration: 90, yoyo: true });
       }
       if (id === 'milk' || id === 'bowl') {
-        this.kittenRig?.playMoveAndAct(c.x, c.y);
+        this.walkKittenTo(c.x - 55, Math.max(520, c.y), () => this.playKittenHappy('drop'));
         this.markDiscovered('object-interaction', wordEn, 'drink', `Gatinha veio até ${wordEn}!`);
       } else if (id === 'ball') {
-        this.kittenRig?.walkTo(c.x - 50, Math.max(520, c.y), () => this.kittenRig?.playHappy('star'));
+        this.walkKittenTo(c.x - 55, Math.max(520, c.y), () => this.playKittenHappy('star'));
         this.markDiscovered('object-interaction', 'ball', 'pop', 'Gatinha pulou na bola!');
       } else {
         this.markDiscovered('audio', wordEn, 'pop', `Palavra: ${wordEn}`);
@@ -476,12 +548,14 @@ export class VisualPocScene extends Phaser.Scene {
       drawerOpen: this.drawerOpen,
       lampOn: this.lampOn,
       windowOpen: this.windowOpen,
-      kittenSleeping: Boolean(this.kittenRig?.isSleeping()),
+      kittenSleeping: this.kittenSleeping,
       discovered: Array.from(this.discovered),
     });
   }
 
   shutdown(): void {
     this.fpsTimer?.remove(false);
+    this.blinkTimer?.remove(false);
+    this.sleepTimer?.remove(false);
   }
 }
